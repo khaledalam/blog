@@ -21,7 +21,7 @@
 // Books the waitlist accepts. Mirrors _books/books.json in the khaledalam.github.io repo.
 export const BOOKS = {
   freedom: {
-    langs: ['ar'], // add 'en' when the English landing page ships
+    langs: ['ar', 'en'],
     title: { ar: 'لا تكن عبداً لشيء', en: 'Do Not Be a Slave to Anything' },
     url: { ar: 'https://khaledalam.net/books/freedom/', en: 'https://khaledalam.net/en/books/freedom/' },
   },

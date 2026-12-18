@@ -131,7 +131,7 @@ test('rejects bad email, unknown book or language, and missing consent', async (
     [sub('not-an-email'), 'invalid_email'],
     [sub('ok@example.com', { book: 'nope' }), 'bad_request'],
     [sub('ok@example.com', { lang: 'fr' }), 'bad_request'],
-    [sub('ok@example.com', { lang: 'en' }), 'bad_request'], // English edition not open yet
+    [sub('ok@example.com', { lang: 'fr' }), 'bad_request'], // no French edition
     [sub('ok@example.com', { consent: false }), 'consent_required'],
   ];
   for (const [body, error] of cases) {
