@@ -42,6 +42,8 @@ export function bidi(html) {
   return html.replace(/(<code\b[\s\S]*?<\/code>|<[^>]+>)|([^<]+)/g, (m, keep, text) => (keep ? keep : fixLatinBrackets(text)));
 }
 
+// A segment translated as "" removes that paragraph (e.g. a stray note left in the original).
+const dropEmpty = (html) => html.replace(/<p>\s*<\/p>\n?/g, '');
 const rtl = (lang, text) => (lang === 'ar' && text ? fixLatinBrackets(text) : text);
 
 function build() {
@@ -72,7 +74,7 @@ function build() {
       description: rtl(t.lang, t.description),
       keyphrase: t.keyphrase || '',
       heroAlt: rtl(t.lang, t.heroAlt ?? src.heroAlt),
-      html: t.lang === 'ar' ? bidi(apply(src.html, t.segments)) : apply(src.html, t.segments),
+      html: dropEmpty(t.lang === 'ar' ? bidi(apply(src.html, t.segments)) : apply(src.html, t.segments)),
       tags: t.tags || src.tags,
       readingMinutes: t.readingMinutes || src.readingMinutes,
       modified: t.modified || src.modified,
