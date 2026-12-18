@@ -1,8 +1,16 @@
 ---
 import { COUNTER_URL, TURNSTILE_SITEKEY } from '../config';
 
-interface Props { title: string; slug: string; }
-const { slug } = Astro.props;
+interface Props { title: string; slug: string; lang?: string; }
+const { slug, lang = 'en' } = Astro.props;
+const AR = lang === 'ar';
+const T = AR
+  ? { title: 'التعليقات', empty: 'لا توجد تعليقات بعد. كن أول من يعلّق.', name: 'الاسم', comment: 'التعليق', post: 'أرسل التعليق',
+      reviewed: 'تُراجَع التعليقات قبل نشرها.', fill: 'يرجى كتابة اسمك وتعليقك.', sending: 'جارٍ الإرسال…',
+      thanks: 'شكراً، تعليقك بانتظار المراجعة.', wrong: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.', offline: 'تعذّر الوصول إلى الخادم. يرجى المحاولة مرة أخرى.', locale: 'ar-u-nu-latn' }
+  : { title: 'Comments', empty: 'No comments yet — be the first.', name: 'Name', comment: 'Comment', post: 'Post comment',
+      reviewed: 'Comments are reviewed before they appear.', fill: 'Please fill in your name and a comment.', sending: 'Sending…',
+      thanks: 'Thanks — your comment is awaiting review.', wrong: 'Something went wrong. Please try again.', offline: 'Could not reach the server. Please try again.', locale: undefined };
 
 // Self-hosted comments: Cloudflare Worker + D1, no GitHub account needed.
 // Every submission is held for approval, so nothing appears publicly until it
@@ -12,16 +20,16 @@ const enabled = Boolean(COUNTER_URL);
 {enabled && (
   <Fragment>
   <section class="comments">
-    <h2>Comments</h2>
+    <h2>{T.title}</h2>
 
     <ol class="comment-list" id="comment-list" data-slug={slug}></ol>
-    <p class="comment-empty" id="comment-empty" hidden>No comments yet — be the first.</p>
+    <p class="comment-empty" id="comment-empty" hidden>{T.empty}</p>
 
     <form class="comment-form" id="comment-form" novalidate>
-      <label for="c-name">Name</label>
+      <label for="c-name">{T.name}</label>
       <input id="c-name" name="name" type="text" maxlength="60" autocomplete="name" required />
 
-      <label for="c-body">Comment</label>
+      <label for="c-body">{T.comment}</label>
       <textarea id="c-body" name="body" rows="4" maxlength="4000" required></textarea>
 
       {/* Honeypot: hidden from people, tempting to bots. */}
@@ -34,9 +42,9 @@ const enabled = Boolean(COUNTER_URL);
         <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-appearance="interaction-only" data-theme="auto"></div>
       )}
 
-      <button type="submit" id="c-submit">Post comment</button>
+      <button type="submit" id="c-submit">{T.post}</button>
       <p class="comment-note" id="c-note" role="status" aria-live="polite"></p>
-      <p class="comment-note">Comments are reviewed before they appear.</p>
+      <p class="comment-note">{T.reviewed}</p>
     </form>
   </section>
 
@@ -44,7 +52,7 @@ const enabled = Boolean(COUNTER_URL);
     <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
   )}
 
-  <script is:inline define:vars={{ COUNTER_URL, slug }}>
+  <script is:inline define:vars={{ COUNTER_URL, slug, T }}>
     (() => {
       const list = document.getElementById('comment-list');
       const empty = document.getElementById('comment-empty');
@@ -54,7 +62,7 @@ const enabled = Boolean(COUNTER_URL);
       const api = `${COUNTER_URL}/comments/${encodeURIComponent(slug)}`;
 
       const fmt = (ts) =>
-        new Date(ts).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        new Date(ts).toLocaleDateString(T.locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
       // Everything is inserted as text nodes, never HTML, so a comment can
       // never inject markup or script into the page.
@@ -93,10 +101,10 @@ const enabled = Boolean(COUNTER_URL);
         e.preventDefault();
         const name = form.name.value.trim();
         const body = form.body.value.trim();
-        if (!name || !body) { note.textContent = 'Please fill in your name and a comment.'; return; }
+        if (!name || !body) { note.textContent = T.fill; return; }
 
         submit.disabled = true;
-        note.textContent = 'Sending…';
+        note.textContent = T.sending;
         const token = form.querySelector('[name="cf-turnstile-response"]')?.value || '';
 
         try {
@@ -108,12 +116,12 @@ const enabled = Boolean(COUNTER_URL);
           const d = await r.json().catch(() => ({}));
           if (r.ok) {
             form.reset();
-            note.textContent = 'Thanks — your comment is awaiting review.';
+            note.textContent = T.thanks;
           } else {
-            note.textContent = d.error || 'Something went wrong. Please try again.';
+            note.textContent = (!T.locale && d.error) || T.wrong;
           }
         } catch (_) {
-          note.textContent = 'Could not reach the server. Please try again.';
+          note.textContent = T.offline;
         } finally {
           submit.disabled = false;
           if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }

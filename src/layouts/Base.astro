@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { SITE, PERSON, GA_ID, TAWK_PROPERTY, TAWK_WIDGET } from '../config';
 import Sidebar from '../components/Sidebar.astro';
+import { ui } from '../lib/ui.mjs';
 
 interface Props {
   title: string;
@@ -17,6 +18,7 @@ interface Props {
   imageH?: number | null;
   noindex?: boolean;
   home?: boolean;
+  alternates?: { lang: string; path: string }[];
   articleMeta?: {
     published?: string;
     modified?: string;
@@ -39,12 +41,15 @@ const {
   noindex = false,
   home = false,
   articleMeta = null,
+  alternates = [],
 } = Astro.props;
+const t = ui(lang);
+const alt = (path: string) => new URL(path, SITE.url).href.replace(/%[0-9a-f]{2}/g, (s) => s.toUpperCase());
 const img = ogImage ? new URL(ogImage, SITE.url).href : `${SITE.url}/og-default.png`;
 // og-default.png is 1200x630; only override when the page supplied its own hero.
 const [ogW, ogH] = ogImage && imageW && imageH ? [imageW, imageH] : [1200, 630];
 // og-default.png is the blog's title card; describe it when a page has no hero of its own.
-const ogAlt = imageAlt || (ogImage ? null : `${SITE.title}: ${SITE.description}`);
+const ogAlt = imageAlt || (ogImage ? null : `${t.siteTitle}: ${t.description}`);
 const ogLocale = lang === 'ar' ? 'ar_AR' : 'en_US';
 
 // One @graph per page: the site, the person behind it, then whatever the page
@@ -86,10 +91,13 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
     <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={`${SITE.url}/feed.xml`} />
+    {alternates.length > 1 && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={alt(a.path)} />)}
+    {alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={alt((alternates.find((a) => a.lang === 'en') ?? alternates[0]).path)} />}
+    <link rel="alternate" type="application/rss+xml" title={t.siteTitle} href={`${SITE.url}${t.feed}`} />
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:site_name" content={t.siteTitle} />
     <meta property="og:locale" content={ogLocale} />
+    {alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={a.lang === 'ar' ? 'ar_AR' : 'en_US'} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -140,31 +148,31 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
     )}
   </head>
   <body class:list={{ home }}>
-    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" onclick="toggleTheme()">
+    <button class="theme-toggle" type="button" aria-label={t.toggleTheme} onclick="toggleTheme()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
     </button>
     <!-- Compact bar for phones on post pages; the sidebar takes over on wider screens. -->
     <header class="site-header">
-      <a class="brand" href="/">
+      <a class="brand" href={t.home}>
         <img src="/avatar.webp" alt="" width="30" height="30" />
-        <span>Khaled Alam</span>
+        <span>{t.author}</span>
       </a>
-      <nav aria-label="Site">
-        <a href="https://khaledalam.net" rel="author">About</a>
-        <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Blog</a>
+      <nav aria-label={t.site}>
+        <a href={t.aboutUrl} rel="author">{t.about}</a>
+        <a href={t.home} aria-current={Astro.url.pathname === t.home ? 'page' : undefined}>{t.blog}</a>
       </nav>
     </header>
     <div class="page">
-      <Sidebar home={home} />
+      <Sidebar home={home} lang={lang} />
       <main>
         <slot />
         <footer class="site-footer">
-          <span>© {new Date().getFullYear()} {SITE.author}</span>
-          <nav aria-label="Elsewhere">
-            <a href="https://khaledalam.net" rel="author">About</a>
+          <span>© {new Date().getFullYear()} {t.author}</span>
+          <nav aria-label={t.elsewhere}>
+            <a href={t.aboutUrl} rel="author">{t.about}</a>
             <a href="https://github.com/khaledalam" rel="me noopener" target="_blank">GitHub</a>
             <a href="https://linkedin.com/in/khaledalam" rel="me noopener" target="_blank">LinkedIn</a>
-            <a href="/feed.xml">RSS</a>
+            <a href={t.feed}>RSS</a>
           </nav>
         </footer>
       </main>

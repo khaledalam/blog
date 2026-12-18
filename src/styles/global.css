@@ -333,3 +333,14 @@ article h1 { font-size: clamp(1.7rem, 5vw, 2.35rem); font-weight: 600; line-heig
 }
 /* English UI bits inside RTL posts keep their own alignment. */
 [dir='ltr'] { text-align: start; }
+
+/* Language switch (index heading and post breadcrumb) and the note on translated posts. */
+.index-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lang-switch { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 14px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; letter-spacing: 0; }
+.lang-switch:hover { color: var(--heading); text-decoration: none; }
+.lang-switch[lang='ar'] { font-family: 'Segoe UI', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', sans-serif; }
+.crumbs .lang-switch { margin-inline-start: auto; }
+.translation-note { margin: 0 0 18px; padding: 10px 14px; border-inline-start: 3px solid var(--rule); font-size: 14px; color: var(--muted); }
+
+/* Long unbroken names in titles (e.g. ReflectionConstant::inNamespace()) must wrap, not push the page sideways on phones. */
+article h1, .post-body h2, .post-body h3, .related h3 { overflow-wrap: break-word; }

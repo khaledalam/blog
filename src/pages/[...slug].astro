@@ -3,42 +3,43 @@ import Base from '../layouts/Base.astro';
 import Views from '../components/Views.astro';
 import Comments from '../components/Comments.astro';
 import { SITE, PERSON, COUNTER_URL } from '../config';
-import posts from '../data/posts.json';
+import { allPosts, url } from '../lib/posts.mjs';
+import { ui, fmtDate } from '../lib/ui.mjs';
 import { rewriteBody, size, webp } from '../lib/images';
 
 export function getStaticPaths() {
-  return posts.map(p => ({
+  return allPosts.map(p => ({
     // Decode %-encoded (Arabic) slugs so the emitted directory is UTF-8;
     // requests to the original encoded WordPress URL decode to the same path.
-    params: { slug: decodeURIComponent(p.slug) },
+    params: { slug: decodeURIComponent(p.path).slice(1, -1) },
     props: { post: p },
   }));
 }
 
 const { post } = Astro.props;
-const fmt = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-// Upper-case %XX so canonical, og:url and JSON-LD match the sitemap byte for byte (Arabic slugs).
-const canonical = new URL(`/${post.slug}/`, SITE.url).href.replace(/%[0-9a-f]{2}/g, s => s.toUpperCase());
+const t = ui(post.lang);
+const fmt = (d: string) => fmtDate(d, post.lang);
+const canonical = url(SITE.url, post.path);
+const twin = post.alternates.find((a: { lang: string }) => a.lang !== post.lang);
 
 // Body: real image sizes, lazy loading, WebP, no repeat of the hero; then heading anchors for the TOC.
 const toc: { id: string; text: string }[] = [];
 const used = new Set<string>();
 const body = (await rewriteBody(post.html, post.hero)).replace(
   /<h([23])(\s[^>]*)?>([\s\S]*?)<\/h\1>/g,
-  (m, level, attrs = '', inner) => {
+  (m: string, level: string, attrs = '', inner: string) => {
     if (/\sid=/.test(attrs)) return m;
     const text = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#?\w+;/g, '').trim();
     let id = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
     for (let n = 2; used.has(id); n++) id = `${id.replace(/-\d+$/, '')}-${n}`;
     used.add(id);
     if (level === '2') toc.push({ id, text });
-    return `<h${level}${attrs} id="${id}">${inner}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h${level}>`;
+    return `<h${level}${attrs} id="${id}">${inner}<a class="anchor" href="#${id}" aria-label="${t.anchor}">#</a></h${level}>`;
   },
 );
 const heroSize = post.hero ? (post.heroW && post.heroH ? { w: post.heroW, h: post.heroH } : await size(post.hero)) : null;
 const heroWebp = post.hero ? webp(post.hero) : null;
-const label = post.categories.find((c: string) => !['software', 'Uncategorized'].includes(c)) ?? 'Software';
+const label = post.categories.find((c: string) => !['software', 'Uncategorized'].includes(c)) ?? t.software;
 const showViews = Boolean(COUNTER_URL) || post.views > 0;
 
 const wordCount = post.html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -46,13 +47,14 @@ const wordCount = post.html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean
 // Related posts: most category overlap first, then most recent. Gives every post
 // inbound internal links instead of leaving older posts reachable only from the
 // index, which is the single biggest crawl-depth problem on a flat blog.
-const related = posts
-  .filter(p => p.slug !== post.slug && p.lang === post.lang)
-  .map(p => ({ p, shared: p.categories.filter(c => post.categories.includes(c)).length }))
+const related = allPosts
+  .filter(p => p.path !== post.path && p.lang === post.lang)
+  .map(p => ({ p, shared: p.categories.filter((c: string) => post.categories.includes(c)).length }))
   .filter(r => r.shared > 0)
   .sort((a, b) => b.shared - a.shared || Date.parse(b.p.date) - Date.parse(a.p.date))
   .slice(0, 3)
   .map(r => r.p);
+const original = post.translationOf ? allPosts.find(p => p.id === post.translationOf) : null;
 const jsonLd = [
   {
     '@type': 'BlogPosting',
@@ -78,6 +80,7 @@ const jsonLd = [
     publisher: { '@id': PERSON['@id'] },
     inLanguage: post.lang,
     wordCount,
+    ...(original ? { translationOfWork: { '@id': `${url(SITE.url, original.path)}#article` } } : {}),
     ...(post.categories.length ? { articleSection: post.categories } : {}),
     ...(post.categories.length || post.tags.length
       ? { keywords: [...post.categories, ...post.tags] }
@@ -87,7 +90,7 @@ const jsonLd = [
     '@type': 'BreadcrumbList',
     '@id': `${canonical}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Blog', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 1, name: t.blog, item: url(SITE.url, t.home) },
       { '@type': 'ListItem', position: 2, name: post.title, item: canonical },
     ],
   },
@@ -105,6 +108,7 @@ const jsonLd = [
   imageAlt={post.heroAlt}
   imageW={post.heroW}
   imageH={post.heroH}
+  alternates={post.alternates}
   articleMeta={{
     published: post.date,
     modified: post.modified || post.date,
@@ -113,24 +117,28 @@ const jsonLd = [
   }}
 >
   <article lang={post.lang} dir={post.dir}>
-    <nav class="crumbs" aria-label="Breadcrumb" dir="ltr">
-      <a href="/">Blog</a><span aria-hidden="true">/</span><span class="label">{label}</span>
+    <nav class="crumbs" aria-label={t.crumbs}>
+      <a href={t.home}>{t.blog}</a><span aria-hidden="true">/</span><span class="label" dir="ltr">{label}</span>
+      {twin && <a class="lang-switch" href={twin.path} hreflang={twin.lang} lang={twin.lang} dir={twin.lang === 'ar' ? 'rtl' : 'ltr'}>{t.switchTo}</a>}
     </nav>
     <h1>{post.title}</h1>
-    <div class="byline" dir="ltr">
+    <div class="byline">
       <img src="/avatar.webp" alt="" width="38" height="38" />
       <div>
-        <div class="who"><a href="https://khaledalam.net" rel="author">Khaled Alam</a></div>
+        <div class="who"><a href={t.aboutUrl} rel="author">{t.author}</a></div>
         <div class="meta">
           <time datetime={post.date}>{fmt(post.date)}</time>
           {post.modified && post.modified.slice(0, 10) !== post.date.slice(0, 10) && (
-            <span class="dot">Updated <time datetime={post.modified}>{fmt(post.modified)}</time></span>
+            <span class="dot">{t.updated} <time datetime={post.modified}>{fmt(post.modified)}</time></span>
           )}
-          <span class="dot">{post.readingMinutes} min read</span>
-          {showViews && <span class="dot"><Views slug={post.slug} seed={post.views} /></span>}
+          <span class="dot">{t.minRead(post.readingMinutes)}</span>
+          {showViews && <span class="dot"><Views slug={post.key} seed={post.views} lang={post.lang} /></span>}
         </div>
       </div>
     </div>
+    {original && (
+      <p class="translation-note">{t.translated} <a href={original.path} hreflang={original.lang} lang={original.lang} dir={original.dir}>{original.title}</a></p>
+    )}
     {post.hero && (
       <picture>
         {heroWebp && <source srcset={heroWebp} type="image/webp" />}
@@ -148,23 +156,23 @@ const jsonLd = [
     )}
     {toc.length >= 3 && (
       <details class="toc" open>
-        <summary>{post.lang === 'ar' ? 'المحتويات' : 'On this page'}</summary>
+        <summary>{t.onThisPage}</summary>
         <ol>{toc.map(h => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
       </details>
     )}
     <div class="post-body" set:html={body} />
     {post.tags.length > 0 && (
       <div class="tags" dir="ltr">
-        {post.tags.map((t: string) => <span>{t}</span>)}
+        {post.tags.map((tag: string) => <span>{tag}</span>)}
       </div>
     )}
-    <aside class="author-box" dir="ltr" lang="en">
-      <img src="/avatar.webp" alt="Khaled Alam" width="56" height="56" loading="lazy" />
+    <aside class="author-box">
+      <img src="/avatar.webp" alt={t.author} width="56" height="56" loading="lazy" />
       <div>
-        <p class="name">Khaled Alam</p>
-        <p>Software Specialist in Dubai with 10+ years building production SaaS, PropTech, FinTech and e-commerce products. Author of a PHP RFC merged into PHP 8.6.</p>
+        <p class="name">{t.author}</p>
+        <p>{t.authorBio}</p>
         <div class="links">
-          <a href="https://khaledalam.net" rel="author">About me</a>
+          <a href={t.aboutUrl} rel="author">{t.aboutMe}</a>
           <a href="https://github.com/khaledalam" rel="me noopener" target="_blank">GitHub</a>
           <a href="https://linkedin.com/in/khaledalam" rel="me noopener" target="_blank">LinkedIn</a>
         </div>
@@ -172,15 +180,15 @@ const jsonLd = [
     </aside>
   </article>
   {related.length > 0 && (
-    <nav class="related" aria-label="Related posts" lang={post.lang} dir={post.dir}>
-      <h2>{post.lang === 'ar' ? 'مقالات ذات صلة' : 'Related posts'}</h2>
+    <nav class="related" aria-label={t.relatedLabel} lang={post.lang} dir={post.dir}>
+      <h2>{t.related}</h2>
       <ul>
         {related.map(r => (
           <li>
-            <a class={r.hero ? 'card' : 'card no-thumb'} href={`/${r.slug}/`}>
+            <a class={r.hero ? 'card' : 'card no-thumb'} href={r.path}>
               <div>
                 <h3>{r.title}</h3>
-                <span class="meta">{fmt(r.date)} · {r.readingMinutes} min read</span>
+                <span class="meta">{fmt(r.date)} · {t.minRead(r.readingMinutes)}</span>
               </div>
               {r.hero
                 ? <img class="thumb" src={webp(r.hero, true) ?? r.hero} alt="" width="96" height="64" loading="lazy" decoding="async" />
@@ -191,5 +199,5 @@ const jsonLd = [
       </ul>
     </nav>
   )}
-  <Comments title={post.title} slug={post.slug} />
+  <Comments title={post.title} slug={post.key} lang={post.lang} />
 </Base>

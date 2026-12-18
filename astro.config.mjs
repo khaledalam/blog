@@ -1,11 +1,11 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import posts from './src/data/posts.json' with { type: 'json' };
+import { allPosts as posts } from './src/lib/posts.mjs';
 
 // Per-URL lastmod so crawlers re-fetch changed posts instead of guessing.
 // Keys are the decoded pathnames the build emits (Arabic slugs included).
 const lastmod = new Map(
-  posts.map(p => [`/${decodeURIComponent(p.slug)}/`, new Date(p.modified || p.date).toISOString()]),
+  posts.map(p => [decodeURIComponent(p.path), new Date(p.modified || p.date).toISOString()]),
 );
 const newest = posts
   .map(p => new Date(p.modified || p.date).getTime())
@@ -26,7 +26,7 @@ export default defineConfig({
       filter: page => !page.includes('/404'),
       serialize(item) {
         const path = decodeURIComponent(new URL(item.url).pathname);
-        if (path === '/') {
+        if (path === '/' || path === '/ar/') {
           item.lastmod = new Date(newest).toISOString();
           item.changefreq = 'weekly';
           item.priority = 1.0;
