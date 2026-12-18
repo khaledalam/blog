@@ -42,6 +42,7 @@ a { color: var(--accent); }
 .btn.ghost:hover { background: var(--soft); }
 .btn.icon { width: 32px; padding: 0; justify-content: center; }
 .btn svg { width: 16px; height: 16px; flex: none; }
+.btn.small { height: 28px; padding: 0 9px; font-size: 12.5px; text-decoration: none; color: inherit; }
 
 /* layout */
 .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -205,7 +206,7 @@ const state = {
 
 // ---------- api ----------
 async function api(path, opt = {}) {
-  const r = await fetch(API + path, { ...opt, headers: { 'X-Admin-Token': state.token, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  const r = await fetch((path.startsWith('/store/') ? location.origin : API) + path, { ...opt, headers: { 'X-Admin-Token': state.token, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
   if (r.status === 401) { signOut('That token was not accepted.'); throw new Error('unauthorized'); }
   return r;
 }
@@ -322,6 +323,8 @@ function renderShell() {
       </div>
       <div id="table"></div>
     </section>
+    <section class="panel" id="orders"><div class="panel-h"><h2>Orders</h2><span class="sub" id="ordsub">ebook sales through Stripe</span><span class="grow"></span><span id="salebadge"></span></div>
+      <div id="ordbody"><div class="empty">Loading…</div></div></section>
     <section class="panel"><div class="panel-h"><h2>Launch announcement</h2><span class="sub">sent once per edition, to active subscribers only</span></div>
       <div class="panel-b" id="launch"></div></section>
   </main>`;
@@ -335,7 +338,69 @@ function renderShell() {
   $('#fl').onchange = (e) => { state.lang = e.target.value; state.page = 1; loadList(); };
   $('#fs').onchange = (e) => { state.status = e.target.value; state.page = 1; loadList(); };
   $('#so2').onchange = (e) => { state.sort = e.target.value; state.page = 1; loadList(); };
-  renderStats(); renderChart(); renderLaunch(); loadList();
+  renderStats(); renderChart(); renderLaunch(); loadList(); loadOrders();
+}
+
+// ---------- orders ----------
+function money(amount, currency) {
+  if (amount == null || !currency) return '—';
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100); }
+  catch { return (amount / 100).toFixed(2) + ' ' + currency.toUpperCase(); }
+}
+async function loadOrders() {
+  try { state.orders = await apiJson('/store/admin/orders'); }
+  catch (e) { if (e.message !== 'unauthorized') $('#ordbody').innerHTML = `<div class="empty"><b>Could not load orders</b>${esc(e.message)}</div>`; return; }
+  renderOrders();
+}
+function renderOrders() {
+  const d = state.orders;
+  const sale = d.sale;
+  const mine = d.orders.filter((o) => o.book === state.book);
+  const priced = sale.editions.filter((e) => e.book === state.book && e.price);
+  $('#salebadge').innerHTML = !sale.ready ? '<span class="badge warn">Not set up</span>'
+    : priced.length ? `<span class="badge ${sale.testMode ? 'info' : 'ok'}">${sale.testMode ? 'Stripe test mode' : 'On sale'}</span>` : '<span class="badge">No price set</span>';
+  const setup = [];
+  if (sale.missing.length) setup.push(`Set the Worker secret${sale.missing.length > 1 ? 's' : ''} ${sale.missing.map((m) => `<code>${esc(m)}</code>`).join(' and ')}.`);
+  for (const e of sale.editions.filter((e) => e.book === state.book && !e.price)) setup.push(`${esc(LANG[e.lang])} edition is not on sale: set <code>${esc(e.priceEnv)}</code> to its Stripe Price ID.`);
+  if (!d.mail.live) setup.push('Mail is in test mode, so buyers would not get their download email.');
+  const paid = mine.filter((o) => o.status === 'paid');
+  const totals = {};
+  for (const o of paid) if (o.currency) totals[o.currency] = (totals[o.currency] || 0) + (o.amount || 0);
+  const revenue = Object.entries(totals).map(([c, a]) => money(a, c)).join(' + ') || money(0, 'usd');
+  $('#ordsub').textContent = `${paid.length} paid · ${revenue}`;
+  const rows = mine.map((o) => {
+    const st = o.status === 'paid' ? '<span class="badge ok">Paid</span>' : '<span class="badge bad">Refunded</span>';
+    const mail = o.email_error ? `<span class="badge bad" title="${esc(o.email_error)}">Email failed</span>` : o.email_sent_at ? `<span class="muted small" title="${esc(fmtDate(o.email_sent_at))}">emailed ${esc(ago(o.email_sent_at))}</span>` : '<span class="muted small">not emailed</span>';
+    return `<tr data-o="${o.id}">
+      <td><div class="email"><span class="avatar" style="background:hsl(${hue(o.email)} 45% 45%)" aria-hidden="true">${esc(o.email[0])}</span><span class="addr" title="${esc(o.email)}">${esc(o.email)}</span></div></td>
+      <td data-l="Edition"><span class="chip">${esc(o.lang)}</span></td>
+      <td data-l="Amount"><b>${esc(money(o.amount, o.currency))}</b></td>
+      <td data-l="Status">${st}<div>${mail}</div></td>
+      <td data-l="Downloads">${o.downloads} / ${d.maxDownloads}${o.last_download_at ? `<div class="muted small">${esc(ago(o.last_download_at))}</div>` : ''}</td>
+      <td data-l="Bought"><span title="${esc(fmtDate(o.created_at))}">${esc(ago(o.created_at))}</span></td>
+      <td class="act">${o.payment_intent ? `<a class="btn ghost small" href="https://dashboard.stripe.com/${sale.testMode ? 'test/' : ''}payments/${encodeURIComponent(o.payment_intent)}" target="_blank" rel="noopener noreferrer">Stripe ↗</a>` : ''}
+        ${o.status === 'paid' ? `<button class="btn ghost small" data-oa="resend">Resend</button><button class="btn ghost small" data-oa="reset" ${o.downloads ? '' : 'disabled'}>Reset</button>` : ''}</td></tr>`;
+  }).join('');
+  $('#ordbody').innerHTML =
+    (setup.length ? `<div class="panel-b"><div class="note"><div><b>To start selling:</b><ul style="margin:6px 0 0;padding-left:18px">${setup.map((x) => `<li>${x}</li>`).join('')}</ul></div></div></div>` : '') +
+    (mine.length ? `<table><thead><tr><th>Buyer</th><th>Edition</th><th>Amount</th><th>Status</th><th>Downloads</th><th>Bought</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<div class="empty"><b>No orders yet</b>Paid orders appear here as soon as Stripe confirms them.</div>');
+  $('#ordbody').querySelectorAll('[data-oa]').forEach((b) => b.onclick = async () => {
+    const id = +b.closest('tr').dataset.o;
+    const o = mine.find((x) => x.id === id);
+    const reset = b.dataset.oa === 'reset';
+    const ok = await modal({
+      title: reset ? 'Reset download count?' : 'Resend download email?',
+      text: reset ? `Gives <b>${esc(o.email)}</b> ${d.maxDownloads} downloads again with the same link.` : `Emails the download link to <b>${esc(o.email)}</b> again.`,
+      actions: [{ label: 'Cancel', value: false }, { label: reset ? 'Reset' : 'Send email', cls: 'primary', value: true }],
+    });
+    if (!ok) return;
+    try {
+      await apiJson('/store/admin/order', { method: 'POST', body: JSON.stringify({ id, action: b.dataset.oa }) });
+      toast(reset ? 'Download count reset' : 'Download email sent');
+      loadOrders();
+    } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+  });
 }
 
 function renderStats() {
@@ -543,7 +608,7 @@ async function send(lang) {
 async function refresh(manual) {
   try {
     state.stats = await apiJson('/stats');
-    renderStats(); renderChart(); renderLaunch(); await loadList();
+    renderStats(); renderChart(); renderLaunch(); await Promise.all([loadList(), loadOrders()]);
     if (manual) toast('Up to date');
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
 }

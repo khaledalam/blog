@@ -190,3 +190,28 @@ A completed campaign can never run again (`UNIQUE(book, lang, kind)`). Failed
 deliveries stay in the log and are retried on the next Send. Every email carries
 an unsubscribe link and `List-Unsubscribe` headers. The wording is in `COPY` in
 `src/waitlist.js`: review it before launch.
+
+## Selling the ebook (Stripe)
+
+`src/store.js`: Stripe Checkout takes the payment, then the Worker emails a download link
+(10 downloads) and serves the file from the private `BOOK_FILES` KV namespace. Card data
+never reaches the Worker. Orders appear in the waitlist admin page.
+
+One-time setup:
+
+1. In Stripe, create a Product for the edition with a one-off Price. Copy the Price ID (`price_...`).
+2. Developers → Webhooks → add endpoint `https://views.khaledalam.net/store/webhook` with events
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`.
+   Copy its signing secret (`whsec_...`).
+3. Set the secrets (use test-mode keys first, then live ones):
+   ```
+   npx wrangler secret put STRIPE_SECRET_KEY          # sk_... or a restricted rk_... key
+   npx wrangler secret put STRIPE_WEBHOOK_SECRET      # whsec_...
+   npx wrangler secret put STRIPE_PRICE_FREEDOM_AR    # price_...
+   npx wrangler secret put STRIPE_TAX                 # optional: "on" to use Stripe Tax
+   ```
+4. Upload the final file: `npm run upload-book -- freedom ar /path/to/book.pdf`
+5. On the site, set the book's `status` to `published` and add `"buy": { "priceLabel": "…", "format": "PDF" }`
+   to the edition in `_books/books.json`, then `node _books/build.mjs`.
+
+Test with card `4242 4242 4242 4242` while the test key is set. Database table: `store-schema.sql`.

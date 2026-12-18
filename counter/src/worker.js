@@ -21,8 +21,10 @@
 // visible before it is approved.
 //
 // Book waitlist (khaledalam.net/books/*): /waitlist/* — see src/waitlist.js.
+// Book sales through Stripe Checkout: /store/* — see src/store.js.
 
 import { handleWaitlist } from './waitlist.js';
+import { handleStore } from './store.js';
 
 const ALLOW = new Set([
   'https://blog.khaledalam.net',
@@ -153,6 +155,10 @@ export default {
       // ---------- book waitlist ----------
       const waitlist = await handleWaitlist(request, env, url, corsHeaders(origin));
       if (waitlist) return waitlist;
+
+      // ---------- book sales (Stripe) ----------
+      const store = await handleStore(request, env, url, corsHeaders(origin));
+      if (store) return store;
 
       // ---------- admin ----------
       if (url.pathname === '/admin') {

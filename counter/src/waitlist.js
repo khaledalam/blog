@@ -78,10 +78,10 @@ export function toCsv(rows, columns) {
   return [columns.join(','), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(','))].join('\r\n') + '\r\n';
 }
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function randomToken() {
+export function randomToken() {
   const b = new Uint8Array(24);
   crypto.getRandomValues(b);
   return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -92,7 +92,7 @@ async function sha256(s) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function safeEqual(a, b) {
+export function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -144,7 +144,7 @@ const COPY = {
   },
 };
 
-function emailHtml(lang, paragraphs, button, footer) {
+export function emailHtml(lang, paragraphs, button, footer) {
   const c = COPY[lang];
   return `<!doctype html><html lang="${lang}" dir="${c.dir}"><body style="margin:0;background:#f6f1e4;padding:32px 16px">
 <div style="max-width:520px;margin:0 auto;background:#fffdf7;border:1px solid #e4dcc6;border-radius:6px;padding:32px 28px;font-family:${
@@ -258,7 +258,7 @@ export function makeMailer(env) {
 
 // ---------- pages ----------
 
-function page(lang, title, bodyHtml, status = 200) {
+export function page(lang, title, bodyHtml, status = 200) {
   const c = COPY[lang] || COPY.ar;
   return new Response(
     `<!doctype html><html lang="${lang}" dir="${c.dir}"><head><meta charset="utf-8">

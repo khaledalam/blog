@@ -19,6 +19,12 @@ id = "3711960d008d4f35ba602f16417b0e81"
 # Custom domain instead of *.workers.dev: some ad blockers and corporate
 # networks block workers.dev outright, which would silently undercount views and
 # break the comment form for those readers. wrangler creates the DNS record.
+# Book files sold through /store (src/store.js). Private: no public URL, read
+# only by the Worker after a paid order. Upload with: npm run upload-book
+[[kv_namespaces]]
+binding = "BOOK_FILES"
+id = "15a8a242c13f4d509c7b059768a2397f"
+
 [[routes]]
 pattern = "views.khaledalam.net"
 custom_domain = true

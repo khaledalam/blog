@@ -7,7 +7,8 @@
     "deploy": "node scripts/build-admin.mjs && wrangler deploy",
     "seed": "wrangler kv bulk put seed-kv.json --binding=VIEWS",
     "test": "node --test test/*.test.mjs",
-    "build:admin": "node scripts/build-admin.mjs"
+    "build:admin": "node scripts/build-admin.mjs",
+    "upload-book": "node scripts/upload-book.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
