@@ -97,6 +97,14 @@ function build() {
       return to ? `href="${to}${hash}"` : m;
     });
   }
+  // And links to khaledalam.net pages that have an Arabic version go to that version.
+  const SITE_AR = { '/': '/ar/', '/cv/': '/ar/cv/', '/books/': '/ar/books/', '/inflation-rate/': '/ar/inflation-rate/', '/mini-command/': '/mini-command/ar/' };
+  for (const p of list) {
+    if (p.lang !== 'ar' || !p.translationOf) continue;
+    p.html = p.html.replace(/href="https:\/\/khaledalam\.net(\/[^"#?]*)(#[^"]*)?"/g, (m, path, hash = '') =>
+      SITE_AR[path] ? `href="https://khaledalam.net${SITE_AR[path]}${hash}"` : m,
+    );
+  }
   if (stale.length) console.warn('[i18n] translations left out:\n  ' + stale.join('\n  '));
   return list;
 }
