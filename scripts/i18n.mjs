@@ -34,7 +34,7 @@ function problems(lang, id) {
     if (JSON.stringify(tags(s)) !== JSON.stringify(tags(tr))) out.push(`#${i} markup differs:\n      en: ${s.slice(0, 140)}\n      ${lang}: ${tr.slice(0, 140)}`);
     if (JSON.stringify(codes(s)) !== JSON.stringify(codes(tr))) out.push(`#${i} <code> spans differ`);
     const words = s.replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, '').replace(/https?:\/\/\S+/g, '');
-    if (lang === 'ar' && tr === s && /[a-z]{4,}/i.test(words)) out.push(`#${i} left untranslated: ${s.slice(0, 100)}`);
+    if (lang === 'ar' && tr === s && !(t.keep || []).includes(i) && /[a-z]{4,}/i.test(words)) out.push(`#${i} left untranslated: ${s.slice(0, 100)}`);
   });
   return out;
 }
