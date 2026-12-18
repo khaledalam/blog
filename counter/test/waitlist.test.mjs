@@ -300,3 +300,63 @@ test('launch skips pending and unsubscribed subscribers', async () => {
     .all();
   assert.ok(sentTo.results.every((r) => r.status === 'active'));
 });
+
+// ---------- admin dashboard ----------
+
+test('admin page is current with admin/waitlist.html and locked down', async () => {
+  const { source } = await import('../scripts/build-admin.mjs');
+  assert.equal(readFileSync(new URL('../src/waitlist-admin.js', import.meta.url), 'utf8'), source, 'run npm run build:admin');
+  const r = await call('/waitlist/admin');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
+  assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.match(await r.text(), /Book waitlist/);
+});
+
+test('admin subscriber list: token, filters, search, paging', async () => {
+  for (const e of ['list-a@example.com', 'list-b@example.com', 'list_c@example.com']) await call('/waitlist/subscribe', { method: 'POST', body: sub(e) });
+  await call('/waitlist/subscribe', { method: 'POST', body: sub('list-en@example.com', { lang: 'en' }) });
+  assert.equal((await call('/waitlist/admin/subscribers?book=freedom')).status, 401);
+  const get = async (qs) => (await call('/waitlist/admin/subscribers?book=freedom&' + qs, { admin: ADMIN })).json();
+
+  const all = await get('q=list');
+  assert.equal(all.total, 4);
+  assert.ok(all.rows.every((r) => !('token' in r) && !('ip_hash' in r)), 'no secrets in the list');
+  assert.equal((await get('q=list&lang=en')).total, 1);
+  assert.equal((await get('q=list_')).total, 1, 'underscore is literal, not a wildcard');
+  assert.equal((await get('q=%25')).total, 0, 'percent is literal');
+  const p1 = await get('q=list&per=3&page=1&sort=email');
+  const p2 = await get('q=list&per=3&page=2&sort=email');
+  assert.equal(p1.rows.length, 3); assert.equal(p2.rows.length, 1);
+  assert.equal(p1.rows[0].email, 'list-a@example.com');
+  assert.equal((await call('/waitlist/admin/subscribers?book=nope', { admin: ADMIN })).status, 400);
+
+  const stats = await (await call('/waitlist/admin/stats', { admin: ADMIN })).json();
+  assert.ok(stats.daily.some((d) => d.book === 'freedom' && d.n >= 4));
+});
+
+test('admin actions: unsubscribe, delete, resend', async () => {
+  await call('/waitlist/subscribe', { method: 'POST', body: sub('act-1@example.com') });
+  await call('/waitlist/subscribe', { method: 'POST', body: sub('act-2@example.com') });
+  const id1 = (await row('act-1@example.com')).id;
+  const id2 = (await row('act-2@example.com')).id;
+  const post = (body, mailer) => call('/waitlist/admin/subscriber', { method: 'POST', body, admin: ADMIN, mailer });
+
+  assert.equal((await call('/waitlist/admin/subscriber', { method: 'POST', body: { id: id1, action: 'delete' } })).status, 401);
+  assert.equal((await post({ id: id1, action: 'unsubscribe' })).status, 200);
+  assert.equal((await row('act-1@example.com')).status, 'unsubscribed');
+  assert.equal((await post({ id: id2, action: 'delete' })).status, 200);
+  assert.equal(await row('act-2@example.com'), null);
+  assert.equal((await post({ id: 999999, action: 'delete' })).status, 404);
+  assert.equal((await post({ id: id1, action: 'explode' })).status, 400);
+
+  // resend only for pending, only with live mail
+  const live = fakeMailer(true);
+  await call('/waitlist/subscribe', { method: 'POST', body: sub('act-3@example.com'), mailer: live });
+  const id3 = (await row('act-3@example.com')).id;
+  assert.equal((await post({ id: id3, action: 'resend' }, fakeMailer(false))).status, 400);
+  const before = live.sent.length;
+  assert.equal((await post({ id: id3, action: 'resend' }, live)).status, 200);
+  assert.equal(live.sent.length, before + 1);
+  assert.equal((await post({ id: id1, action: 'resend' }, live)).status, 400, 'not for unsubscribed');
+});

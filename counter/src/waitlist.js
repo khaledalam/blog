@@ -1,3 +1,4 @@
+import { ADMIN_HTML } from './waitlist-admin.js';
 // Book waitlist for khaledalam.net/books/* — runs inside the blog-views Worker,
 // stores in the same D1 database. Schema: ../waitlist-schema.sql.
 //
@@ -296,77 +297,7 @@ function tokenPage(sub, kind, done) {
   );
 }
 
-const ADMIN_HTML = `<!doctype html><meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Book waitlist</title>
-<style>
-:root{color-scheme:light dark}
-body{font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}
-input,button,select{font:inherit;padding:.45rem .6rem}
-button{cursor:pointer;border-radius:6px;border:1px solid #8884;background:transparent}
-table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.5rem 0 1.5rem}
-td,th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid #8882}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-.box{border:1px solid #8883;border-radius:8px;padding:1rem;margin:1rem 0}
-.warn{color:#c92a2a}
-pre{white-space:pre-wrap;font-size:.82rem;background:#8881;padding:.6rem;border-radius:6px}
-</style>
-<h1>Book waitlist</h1>
-<p><input id="t" type="password" placeholder="admin token" size="34"> <button onclick="save()">Load</button></p>
-<div id="out"></div>
-<div id="lo"></div>
-<script>
-const API = location.origin + '/waitlist/admin';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tok = () => localStorage.getItem('adminToken') || '';
-function save(){ localStorage.setItem('adminToken', document.getElementById('t').value.trim()); load() }
-async function call(p, opt){
-  const r = await fetch(API + p, Object.assign({ headers: { 'X-Admin-Token': tok(), 'Content-Type': 'application/json' } }, opt || {}));
-  if (r.status === 401) { document.getElementById('out').textContent = 'Bad token.'; return null }
-  return r;
-}
-async function load(){
-  const r = await call('/stats'); if (!r) return;
-  const d = await r.json();
-  const rows = d.counts.map(c => '<tr><td>'+esc(c.book)+'</td><td>'+esc(c.lang)+'</td><td>'+esc(c.status)+'</td><td class="n">'+c.n+'</td></tr>').join('');
-  const camps = d.campaigns.map(c => '<tr><td>'+esc(c.book)+'</td><td>'+esc(c.lang)+'</td><td>'+esc(c.kind)+'</td><td>'+new Date(c.created_at).toLocaleString()+'</td><td>'+(c.completed_at ? 'done' : 'in progress')+'</td><td class="n">'+c.sent+' sent / '+c.failed+' failed</td></tr>').join('');
-  const books = Object.keys(d.books);
-  document.getElementById('out').innerHTML =
-    '<p>Mail: <b>' + (d.mail.live ? 'LIVE' : 'dry-run (nothing is sent)') + '</b>' + (d.mail.configError ? ' <span class="warn">' + esc(d.mail.configError) + '</span>' : '') + '</p>' +
-    '<h2>Subscribers</h2><table><tr><th>Book</th><th>Lang</th><th>Status</th><th class="n">Count</th></tr>' + (rows || '<tr><td colspan=4>None yet.</td></tr>') + '</table>' +
-    '<div class="box"><h3>Export CSV</h3>' + books.map(b => '<button onclick="exportCsv(\\''+b+'\\')">'+esc(b)+'.csv</button> ').join('') + '</div>' +
-    '<h2>Launch announcements</h2><table><tr><th>Book</th><th>Lang</th><th>Kind</th><th>Started</th><th>State</th><th class="n">Deliveries</th></tr>' + (camps || '<tr><td colspan=6>None sent.</td></tr>') + '</table>' +
-    '<div class="box"><h3>Send launch announcement</h3><p>Goes once to every <b>active</b> subscriber of the chosen book and language. It can never be sent twice.</p>' +
-    '<select id="lb">' + books.map(b => '<option>'+esc(b)+'</option>').join('') + '</select> ' +
-    '<select id="ll"><option>ar</option><option>en</option></select> ' +
-    '<button onclick="launch(false)">Preview</button> <button onclick="launch(true)">Send…</button><p>Result appears below.</p></div>';
-}
-async function exportCsv(book){
-  const r = await call('/export.csv?book=' + encodeURIComponent(book)); if (!r) return;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
-  a.download = book + '-waitlist-' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
-}
-async function launch(send){
-  const book = document.getElementById('lb').value, lang = document.getElementById('ll').value, o = document.getElementById('lo');
-  let confirm = '';
-  if (send) { confirm = prompt('Type ' + book + ':' + lang + ' to send the launch announcement for real.') || ''; if (!confirm) return }
-  for (;;) {
-    const r = await call('/launch', { method: 'POST', body: JSON.stringify({ book, lang, confirm, preview: !send }) }); if (!r) return;
-    const d = await r.json();
-    o.innerHTML = '<pre>' + esc(JSON.stringify(d.sample ? Object.assign({}, d, { sample: { subject: d.sample.subject, text: d.sample.text } }) : d, null, 2)) + '</pre>';
-    if (d.sample) {
-      const f = document.createElement('iframe');
-      f.setAttribute('sandbox', ''); f.title = 'Email preview';
-      f.style.cssText = 'width:100%;height:420px;border:1px solid #8884;border-radius:8px';
-      f.srcdoc = d.sample.html; o.appendChild(f);
-    }
-    if (!send || d.error || d.done || !d.sentThisBatch) break;
-  }
-  load();
-}
-if (tok()) load();
-</script>`;
+// The admin page lives in admin/waitlist.html; npm run build:admin turns it into src/waitlist-admin.js.
 
 // ---------- handler ----------
 
@@ -506,7 +437,13 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
   // ----- admin -----
   if (path === '/waitlist/admin') {
     return new Response(ADMIN_HTML, {
-      headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow' },
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src https: data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        'Referrer-Policy': 'no-referrer',
+      },
     });
   }
   if (path.startsWith('/waitlist/admin/')) {
@@ -522,8 +459,18 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
            FROM waitlist_campaigns c LEFT JOIN waitlist_deliveries d ON d.campaign_id = c.id GROUP BY c.id ORDER BY c.id`,
         )
         .all();
+      // Signups per day for the last 30 days (UTC), for the chart.
+      const since = now - 30 * 86400000;
+      const daily = await db
+        .prepare(
+          `SELECT book, date(created_at / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM waitlist_subscribers
+           WHERE created_at >= ? GROUP BY book, day ORDER BY day`,
+        )
+        .bind(since)
+        .all();
       return json({
         counts: counts.results,
+        daily: daily.results,
         campaigns: campaigns.results.map((c) => ({ ...c, sent: c.sent || 0, failed: c.failed || 0 })),
         books: BOOKS,
         mail: { live: mailer.live, configError: mailer.configError || null },
@@ -557,6 +504,62 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
           'Cache-Control': 'no-store',
         },
       });
+    }
+
+    if (path === '/waitlist/admin/subscribers') {
+      const book = url.searchParams.get('book') || '';
+      if (!BOOKS[book]) return json({ error: 'unknown book' }, 400);
+      const where = ['book = ?'];
+      const args = [book];
+      const lang = url.searchParams.get('lang');
+      if (lang) { where.push('lang = ?'); args.push(lang); }
+      const status = url.searchParams.get('status');
+      if (status) { where.push('status = ?'); args.push(status); }
+      const q = normalizeEmail(url.searchParams.get('q') || '').slice(0, 100);
+      if (q) { where.push("email LIKE ? ESCAPE '\\'"); args.push('%' + q.replace(/[\\%_]/g, (c) => '\\' + c) + '%'); }
+      const per = Math.min(100, Math.max(1, parseInt(url.searchParams.get('per'), 10) || 25));
+      const pageNo = Math.max(1, parseInt(url.searchParams.get('page'), 10) || 1);
+      const order = { newest: 'created_at DESC', oldest: 'created_at ASC', email: 'email ASC' }[url.searchParams.get('sort')] || 'created_at DESC';
+      const w = where.join(' AND ');
+      const total = await db.prepare(`SELECT COUNT(*) AS n FROM waitlist_subscribers WHERE ${w}`).bind(...args).first();
+      const { results } = await db
+        .prepare(
+          `SELECT id, email, lang, status, source_url, created_at, confirmed_at, confirm_sent_at, unsubscribed_at
+           FROM waitlist_subscribers WHERE ${w} ORDER BY ${order}, id DESC LIMIT ? OFFSET ?`,
+        )
+        .bind(...args, per, (pageNo - 1) * per)
+        .all();
+      return json({ rows: results, total: total?.n ?? 0, page: pageNo, per });
+    }
+
+    if (path === '/waitlist/admin/subscriber') {
+      if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+      let p;
+      try { p = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
+      const sub = await db.prepare('SELECT * FROM waitlist_subscribers WHERE id = ?').bind(Number(p.id) || 0).first();
+      if (!sub) return json({ error: 'not_found' }, 404);
+      if (p.action === 'unsubscribe') {
+        await db.prepare("UPDATE waitlist_subscribers SET status = 'unsubscribed', unsubscribed_at = ? WHERE id = ?").bind(now, sub.id).run();
+        return json({ ok: true });
+      }
+      if (p.action === 'delete') {
+        // Erases the person completely (e.g. a data-deletion request), delivery log included.
+        await db.batch([
+          db.prepare('DELETE FROM waitlist_deliveries WHERE subscriber_id = ?').bind(sub.id),
+          db.prepare('DELETE FROM waitlist_subscribers WHERE id = ?').bind(sub.id),
+        ]);
+        return json({ ok: true });
+      }
+      if (p.action === 'resend') {
+        if (sub.status !== 'pending') return json({ error: 'only pending subscribers get a confirmation email' }, 400);
+        if (!mailer.live) return json({ error: 'mail is not live' }, 400);
+        const link = `${url.origin}/waitlist/confirm?t=${sub.token}`;
+        const res = await mailer.send({ to: sub.email, ...confirmEmail({ lang: sub.lang, book: sub.book, link }) });
+        if (!res.ok) return json({ error: 'send failed: ' + String(res.error).slice(0, 200) }, 502);
+        await db.prepare('UPDATE waitlist_subscribers SET confirm_sent_at = ? WHERE id = ?').bind(now, sub.id).run();
+        return json({ ok: true });
+      }
+      return json({ error: 'unknown action' }, 400);
     }
 
     if (path === '/waitlist/admin/launch') {

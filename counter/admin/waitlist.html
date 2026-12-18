@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Waitlist · Admin</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #fff; --fg: #1d2129; --muted: #6b7280; --line: #e6e8ec; --soft: #f1f3f6;
+  --brand: #1f3b2f; --brand-fg: #f6f1e4; --accent: #2f6f52; --gold: #b39459;
+  --ok: #157347; --ok-bg: #e7f5ee; --warn: #9a6700; --warn-bg: #fff6dd; --bad: #b42318; --bad-bg: #fdecea; --info: #1d4ed8; --info-bg: #e8efff;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --radius: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1013; --panel: #16191e; --fg: #e7e9ee; --muted: #9aa1ad; --line: #262a31; --soft: #1c2026;
+    --brand: #8fc0a6; --brand-fg: #0e1013; --accent: #8fc0a6;
+    --ok: #6fd3a0; --ok-bg: #12291e; --warn: #f2c35b; --warn-bg: #2b2412; --bad: #ff8a7a; --bad-bg: #2e1614; --info: #8fb2ff; --info-bg: #151f36;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 500; white-space: nowrap; box-shadow: var(--shadow); }
+.btn:hover { background: var(--soft); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.ghost { box-shadow: none; border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--soft); }
+.btn.icon { width: 32px; padding: 0; justify-content: center; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* layout */
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; }
+.logo i { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; color: var(--brand-fg); font-style: normal; font-size: 15px; }
+.top .grow { flex: 1; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.panel-h { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.panel-h h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.panel-h .sub { color: var(--muted); font-size: 13px; }
+.panel-h .grow { flex: 1; }
+.panel-b { padding: 18px; }
+
+/* badges */
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.badge.info { background: var(--info-bg); color: var(--info); }
+.chip { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.stat { padding: 16px 18px; }
+.stat .k { color: var(--muted); font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.stat .k i { width: 8px; height: 8px; border-radius: 3px; }
+.stat .v { font-size: 30px; font-weight: 650; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.stat .s { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+/* chart */
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding-top: 8px; }
+.chart .bar { flex: 1; min-width: 0; border-radius: 4px 4px 1px 1px; background: var(--accent); opacity: .85; position: relative; min-height: 2px; }
+.chart .bar.zero { background: var(--line); opacity: 1; }
+.chart .bar:hover { opacity: 1; }
+.chart .bar:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--panel); font-size: 11.5px; padding: 3px 7px; border-radius: 6px; white-space: nowrap; z-index: 2; }
+.axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+
+/* toolbar + table */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.search { position: relative; flex: 1 1 240px; max-width: 360px; }
+.search svg { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--muted); }
+.search input { width: 100%; height: 34px; padding: 0 10px 0 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+select { height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 18px; background: var(--soft); border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 12px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--soft) 60%, transparent); }
+.email { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 650; font-size: 12.5px; color: #fff; text-transform: uppercase; }
+.email .addr { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email .copy { opacity: 0; }
+tr:hover .email .copy, .email .copy:focus-visible { opacity: 1; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.src { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+td.act { text-align: right; width: 1%; white-space: nowrap; position: relative; }
+.empty { padding: 48px 18px; text-align: center; color: var(--muted); }
+.empty b { display: block; color: var(--fg); font-size: 15px; margin-bottom: 4px; }
+.pager { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.pager .grow { flex: 1; }
+.skeleton td div { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--soft), var(--line), var(--soft)); background-size: 200% 100%; animation: sh 1.2s infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+/* menu */
+.menu { position: absolute; right: 12px; top: calc(100% - 6px); z-index: 20; min-width: 210px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,.16); text-align: left; }
+.menu button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; }
+.menu button:hover { background: var(--soft); }
+.menu button.bad { color: var(--bad); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* launch */
+.launch { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.lcard { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.lcard h3 { margin: 0; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+.lcard .big { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.lcard .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+.note.info { background: var(--info-bg); color: var(--info); }
+.progress { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+/* modal */
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(10,12,16,.5); display: grid; place-items: center; padding: 20px; animation: fade .15s; }
+.modal { width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.3); animation: pop .15s; }
+.modal.wide { width: min(760px, 100%); }
+.modal-h { padding: 18px 20px 0; }
+.modal-h h3 { margin: 0; font-size: 16px; }
+.modal-h p { margin: 6px 0 0; color: var(--muted); }
+.modal-b { padding: 16px 20px; display: grid; gap: 12px; }
+.modal-f { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+.modal input[type=text], .login input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.modal code { padding: 1px 6px; border-radius: 5px; background: var(--soft); font-size: 13px; }
+.preview { width: 100%; height: 460px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.kv { display: grid; grid-template-columns: 90px 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+
+/* toast */
+.toasts { position: fixed; bottom: 20px; right: 20px; z-index: 60; display: grid; gap: 8px; }
+.toast { padding: 10px 14px; border-radius: 10px; background: var(--fg); color: var(--panel); box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: 13.5px; animation: pop .15s; max-width: 360px; }
+.toast.bad { background: var(--bad); color: #fff; }
+
+/* login */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login .panel { width: min(400px, 100%); padding: 28px; display: grid; gap: 14px; }
+.login h1 { margin: 0; font-size: 20px; }
+.login p { margin: 0; color: var(--muted); }
+.err { color: var(--bad); font-size: 13px; min-height: 1em; }
+
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  main, .top-in { padding-left: 14px; padding-right: 14px; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { padding: 12px 14px; border-bottom: 1px solid var(--line); position: relative; }
+  td { padding: 3px 0; border: 0; }
+  td.act { position: absolute; top: 10px; right: 8px; width: auto; }
+  td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+  .email { padding-right: 36px; }
+  .email .copy { opacity: 1; }
+  .toolbar { padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const API = location.origin + '/waitlist/admin';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ICON = {
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg>',
+};
+const LANG = { ar: 'Arabic', en: 'English' };
+const STATUS = { active: ['ok', 'Active'], pending: ['warn', 'Pending'], unsubscribed: ['bad', 'Unsubscribed'] };
+
+const state = {
+  token: localStorage.getItem('adminToken') || '',
+  stats: null, book: localStorage.getItem('wlBook') || '',
+  q: '', lang: '', status: '', sort: 'newest', page: 1, per: 25,
+  list: null, loading: false,
+};
+
+// ---------- api ----------
+async function api(path, opt = {}) {
+  const r = await fetch(API + path, { ...opt, headers: { 'X-Admin-Token': state.token, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  if (r.status === 401) { signOut('That token was not accepted.'); throw new Error('unauthorized'); }
+  return r;
+}
+async function apiJson(path, opt) {
+  const r = await api(path, opt);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok && !d.preview) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+
+// ---------- helpers ----------
+function toast(msg, bad) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+function fmtDate(ms) { return ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
+function ago(ms) {
+  if (!ms) return '—';
+  const s = (Date.now() - ms) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  for (const [u, n] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (s >= n) return rtf.format(-Math.floor(s / n), u);
+  }
+  return 'just now';
+}
+function hue(str) { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function pathOf(u) { try { const x = new URL(u); return x.pathname; } catch { return u || ''; } }
+function countOf(filter) {
+  return (state.stats?.counts || []).filter((c) => c.book === state.book && Object.entries(filter).every(([k, v]) => c[k] === v)).reduce((a, c) => a + c.n, 0);
+}
+
+// ---------- modal ----------
+function modal({ title, text, body = '', wide, actions }) {
+  return new Promise((resolve) => {
+    const scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    scrim.innerHTML = `<div class="modal${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="modal-h"><h3 id="mt">${esc(title)}</h3>${text ? `<p>${text}</p>` : ''}</div>
+      ${body ? `<div class="modal-b">${body}</div>` : '<div style="height:16px"></div>'}
+      <div class="modal-f">${actions.map((a, i) => `<button class="btn ${a.cls || ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div>`;
+    const prev = document.activeElement;
+    const close = (v) => { scrim.remove(); document.removeEventListener('keydown', onKey); prev?.focus?.(); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') close(null); };
+    document.addEventListener('keydown', onKey);
+    scrim.addEventListener('click', (e) => { if (e.target === scrim) close(null); });
+    scrim.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => {
+      const a = actions[+b.dataset.i];
+      if (a.guard && !a.guard(scrim)) return;
+      close(a.value);
+    }));
+    document.body.appendChild(scrim);
+    (scrim.querySelector('input') || scrim.querySelector('.btn.primary, .btn.danger') || scrim.querySelector('.btn'))?.focus();
+    scrim.api = { close };
+    if (modal.onOpen) modal.onOpen(scrim);
+  });
+}
+
+// ---------- login ----------
+function renderLogin(err) {
+  $('#app').innerHTML = `<div class="login"><form class="panel" id="lf">
+    <div class="logo"><i>📖</i> Book waitlist</div>
+    <h1>Sign in</h1>
+    <p>Paste the admin token (the Worker's <code>ADMIN_TOKEN</code> secret). It is kept in this browser only.</p>
+    <label class="sr" for="tk">Admin token</label>
+    <input id="tk" type="password" autocomplete="current-password" placeholder="Admin token" required>
+    <div class="err">${esc(err || '')}</div>
+    <button class="btn primary" style="justify-content:center;height:38px">Continue</button>
+  </form></div>`;
+  $('#tk').focus();
+  $('#lf').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.token = $('#tk').value.trim();
+    localStorage.setItem('adminToken', state.token);
+    boot();
+  });
+}
+function signOut(msg) {
+  localStorage.removeItem('adminToken');
+  state.token = '';
+  renderLogin(msg);
+}
+
+// ---------- shell ----------
+function renderShell() {
+  const books = Object.keys(state.stats.books);
+  const m = state.stats.mail;
+  const mail = m.live ? '<span class="badge ok" title="Emails are really sent">Mail live</span>'
+    : `<span class="badge warn" title="${esc(m.configError || 'MAIL_MODE is not live')}">Mail off · test mode</span>`;
+  $('#app').innerHTML = `
+  <header class="top"><div class="top-in">
+    <div class="logo"><i>📖</i> Book waitlist</div>
+    ${books.length > 1 ? `<select id="book" aria-label="Book">${books.map((b) => `<option value="${esc(b)}"${b === state.book ? ' selected' : ''}>${esc(state.stats.books[b].title.en || b)}</option>`).join('')}</select>`
+      : `<span class="muted">${esc(state.stats.books[state.book].title.en)} · <span lang="ar">${esc(state.stats.books[state.book].title.ar)}</span></span>`}
+    <span class="grow"></span>
+    ${mail}
+    <button class="btn ghost icon" id="rf" title="Refresh" aria-label="Refresh">${ICON.refresh}</button>
+    <button class="btn ghost" id="so">${ICON.out}Sign out</button>
+  </div></header>
+  <main>
+    ${m.live ? '' : `<div class="note"><b>Test mode.</b> No email is sent: signups are stored as active straight away and announcements can only be previewed. ${esc(m.configError || '')}</div>`}
+    <section class="stats" id="stats"></section>
+    <section class="panel"><div class="panel-h"><h2>Signups</h2><span class="sub">last 30 days</span></div><div class="panel-b" id="chart"></div></section>
+    <section class="panel" id="subs">
+      <div class="panel-h"><h2>Subscribers</h2><span class="sub" id="subcount"></span><span class="grow"></span>
+        <button class="btn" id="csv">${ICON.dl}Export CSV</button></div>
+      <div class="toolbar">
+        <label class="search"><span class="sr">Search by email</span>${ICON.search}<input id="q" type="search" placeholder="Search email…" value="${esc(state.q)}"></label>
+        <select id="fl" aria-label="Language"><option value="">All languages</option><option value="ar">Arabic</option><option value="en">English</option></select>
+        <select id="fs" aria-label="Status"><option value="">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="unsubscribed">Unsubscribed</option></select>
+        <select id="so2" aria-label="Sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="email">Email A–Z</option></select>
+      </div>
+      <div id="table"></div>
+    </section>
+    <section class="panel"><div class="panel-h"><h2>Launch announcement</h2><span class="sub">sent once per edition, to active subscribers only</span></div>
+      <div class="panel-b" id="launch"></div></section>
+  </main>`;
+  $('#fl').value = state.lang; $('#fs').value = state.status; $('#so2').value = state.sort;
+  $('#so').onclick = () => signOut();
+  $('#rf').onclick = () => refresh(true);
+  $('#csv').onclick = exportCsv;
+  if ($('#book')) $('#book').onchange = (e) => { state.book = e.target.value; localStorage.setItem('wlBook', state.book); state.page = 1; renderShell(); };
+  let t;
+  $('#q').oninput = (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; loadList(); }, 250); };
+  $('#fl').onchange = (e) => { state.lang = e.target.value; state.page = 1; loadList(); };
+  $('#fs').onchange = (e) => { state.status = e.target.value; state.page = 1; loadList(); };
+  $('#so2').onchange = (e) => { state.sort = e.target.value; state.page = 1; loadList(); };
+  renderStats(); renderChart(); renderLaunch(); loadList();
+}
+
+function renderStats() {
+  const split = (f) => ['ar', 'en'].map((l) => `${LANG[l]} ${countOf({ ...f, lang: l })}`).join(' · ');
+  const card = (k, color, v, s) => `<div class="panel stat"><div class="k"><i style="background:${color}"></i>${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $('#stats').innerHTML =
+    card('Total signups', 'var(--muted)', countOf({}), split({})) +
+    card('Active', 'var(--ok)', countOf({ status: 'active' }), 'will get the announcement') +
+    card('Pending confirmation', 'var(--warn)', countOf({ status: 'pending' }), 'haven’t clicked the email link') +
+    card('Unsubscribed', 'var(--bad)', countOf({ status: 'unsubscribed' }), 'never emailed again');
+}
+
+function renderChart() {
+  const by = Object.fromEntries((state.stats.daily || []).filter((d) => d.book === state.book).map((d) => [d.day, d.n]));
+  const days = [];
+  for (let i = 29; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+  const max = Math.max(1, ...days.map((d) => by[d] || 0));
+  const total = days.reduce((a, d) => a + (by[d] || 0), 0);
+  const label = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  $('#chart').innerHTML = `<div class="muted small" style="margin-bottom:6px"><b style="color:var(--fg);font-size:18px">${total}</b> signups</div>
+    <div class="chart" role="img" aria-label="${total} signups in the last 30 days">${days.map((d) => {
+      const n = by[d] || 0;
+      return `<div class="bar${n ? '' : ' zero'}" style="height:${n ? Math.max(6, (n / max) * 100) : 2}%" data-tip="${esc(label(d))}: ${n}"></div>`;
+    }).join('')}</div>
+    <div class="axis"><span>${esc(label(days[0]))}</span><span>${esc(label(days[15]))}</span><span>Today</span></div>`;
+}
+
+// ---------- subscribers ----------
+async function loadList() {
+  const p = new URLSearchParams({ book: state.book, page: state.page, per: state.per, sort: state.sort });
+  if (state.q) p.set('q', state.q);
+  if (state.lang) p.set('lang', state.lang);
+  if (state.status) p.set('status', state.status);
+  if (!state.list) $('#table').innerHTML = `<table><tbody class="skeleton">${'<tr><td><div style="width:60%"></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr>'.repeat(4)}</tbody></table>`;
+  try {
+    state.list = await apiJson('/subscribers?' + p);
+    renderList();
+  } catch (e) { if (e.message !== 'unauthorized') toast('Could not load subscribers: ' + e.message, true); }
+}
+
+function renderList() {
+  const { rows, total, page, per } = state.list;
+  const filtered = state.q || state.lang || state.status;
+  $('#subcount').textContent = total + (filtered ? ' matching' : ' total');
+  if (!rows.length) {
+    $('#table').innerHTML = `<div class="empty"><b>${filtered ? 'No subscribers match' : 'No subscribers yet'}</b>${filtered ? 'Try clearing the search or filters.' : 'Signups from the book page appear here.'}</div>`;
+    return;
+  }
+  const pages = Math.max(1, Math.ceil(total / per));
+  $('#table').innerHTML = `<table>
+    <thead><tr><th>Email</th><th>Language</th><th>Status</th><th>Signed up</th><th>Confirmed</th><th>Source</th><th><span class="sr">Actions</span></th></tr></thead>
+    <tbody>${rows.map((r) => {
+      const [cls, label] = STATUS[r.status] || ['', r.status];
+      const h = hue(r.email);
+      return `<tr data-id="${r.id}">
+        <td><div class="email"><span class="avatar" style="background:hsl(${h} 45% 45%)" aria-hidden="true">${esc(r.email[0])}</span>
+          <span class="addr" title="${esc(r.email)}">${esc(r.email)}</span>
+          <button class="btn ghost icon copy" data-copy="${esc(r.email)}" title="Copy email" aria-label="Copy ${esc(r.email)}">${ICON.copy}</button></div></td>
+        <td data-l="Language"><span class="chip">${esc(r.lang)}</span> <span class="muted small">${esc(LANG[r.lang] || '')}</span></td>
+        <td data-l="Status"><span class="badge ${cls}">${esc(label)}</span>${r.status === 'unsubscribed' && r.unsubscribed_at ? `<div class="muted small" title="${esc(fmtDate(r.unsubscribed_at))}">${esc(ago(r.unsubscribed_at))}</div>` : ''}${r.status === 'pending' && r.confirm_sent_at ? `<div class="muted small" title="${esc(fmtDate(r.confirm_sent_at))}">email sent ${esc(ago(r.confirm_sent_at))}</div>` : ''}</td>
+        <td data-l="Signed up"><span title="${esc(fmtDate(r.created_at))}">${esc(ago(r.created_at))}</span></td>
+        <td data-l="Confirmed" class="${r.confirmed_at ? '' : 'muted'}"><span title="${esc(fmtDate(r.confirmed_at))}">${r.confirmed_at ? esc(ago(r.confirmed_at)) : '—'}</span></td>
+        <td data-l="Source" class="muted small"><span class="src" title="${esc(r.source_url || '')}">${esc(pathOf(r.source_url) || '—')}</span></td>
+        <td class="act"><button class="btn ghost icon" data-menu="${r.id}" aria-haspopup="menu" aria-label="Actions for ${esc(r.email)}">${ICON.dots}</button></td>
+      </tr>`;
+    }).join('')}</tbody></table>
+    <div class="pager"><span>${(page - 1) * per + 1}–${Math.min(page * per, total)} of ${total}</span><span class="grow"></span>
+      <button class="btn" id="pv" ${page <= 1 ? 'disabled' : ''}>Previous</button>
+      <span>Page ${page} of ${pages}</span>
+      <button class="btn" id="nx" ${page >= pages ? 'disabled' : ''}>Next</button></div>`;
+  $('#pv').onclick = () => { state.page--; loadList(); };
+  $('#nx').onclick = () => { state.page++; loadList(); };
+  $('#table').querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast('Email copied'); } catch { toast('Copy failed', true); }
+  });
+  $('#table').querySelectorAll('[data-menu]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); openMenu(b, rows.find((r) => r.id === +b.dataset.menu)); });
+}
+
+function closeMenus() { document.querySelectorAll('.menu').forEach((m) => m.remove()); }
+document.addEventListener('click', closeMenus);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
+
+function openMenu(btn, r) {
+  const open = btn.parentElement.querySelector('.menu');
+  closeMenus();
+  if (open) return;
+  const m = document.createElement('div');
+  m.className = 'menu'; m.setAttribute('role', 'menu');
+  const items = [['details', 'View details']];
+  if (r.status === 'pending') items.push(['resend', 'Resend confirmation email']);
+  if (r.status !== 'unsubscribed') items.push(['unsubscribe', 'Unsubscribe']);
+  items.push(['-'], ['delete', 'Delete permanently', 'bad']);
+  m.innerHTML = items.map(([a, l, c]) => a === '-' ? '<hr>' : `<button role="menuitem" data-a="${a}" class="${c || ''}">${esc(l)}</button>`).join('');
+  m.onclick = (e) => { e.stopPropagation(); const a = e.target.closest('[data-a]')?.dataset.a; if (a) { closeMenus(); act(a, r); } };
+  btn.parentElement.appendChild(m);
+  m.querySelector('button').focus();
+}
+
+async function act(action, r) {
+  if (action === 'details') {
+    const dl = [['Email', esc(r.email)], ['Language', esc(LANG[r.lang] || r.lang)], ['Status', esc((STATUS[r.status] || [, r.status])[1])],
+      ['Signed up', esc(fmtDate(r.created_at))], ['Confirmed', esc(fmtDate(r.confirmed_at) || '—')],
+      ['Last email', esc(fmtDate(r.confirm_sent_at) || '—')], ['Left', esc(fmtDate(r.unsubscribed_at) || '—')],
+      ['Source', r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_url)}</a>` : '—']];
+    return modal({ title: 'Subscriber', body: `<dl class="kv">${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, actions: [{ label: 'Close', value: null }] });
+  }
+  const conf = {
+    resend: { title: 'Resend confirmation email?', text: `Sends the “confirm your email” message to <b>${esc(r.email)}</b> again.`, label: 'Send email', cls: 'primary' },
+    unsubscribe: { title: 'Unsubscribe this person?', text: `<b>${esc(r.email)}</b> will not get the launch announcement. They can sign up again themselves.`, label: 'Unsubscribe', cls: 'danger' },
+    delete: { title: 'Delete permanently?', text: `Removes <b>${esc(r.email)}</b> and their history completely. Use this for data-deletion requests. This can’t be undone.`, label: 'Delete', cls: 'danger' },
+  }[action];
+  const ok = await modal({ title: conf.title, text: conf.text, actions: [{ label: 'Cancel', value: false }, { label: conf.label, cls: conf.cls, value: true }] });
+  if (!ok) return;
+  try {
+    await apiJson('/subscriber', { method: 'POST', body: JSON.stringify({ id: r.id, action }) });
+    toast({ resend: 'Confirmation email sent', unsubscribe: 'Unsubscribed', delete: 'Deleted' }[action]);
+    refresh();
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
+
+async function exportCsv() {
+  try {
+    const r = await api('/export.csv?book=' + encodeURIComponent(state.book));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = `${state.book}-waitlist-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch (e) { if (e.message !== 'unauthorized') toast('Export failed: ' + e.message, true); }
+}
+
+// ---------- launch ----------
+function renderLaunch() {
+  const b = state.stats.books[state.book];
+  const live = state.stats.mail.live;
+  $('#launch').innerHTML = `<div class="launch">${b.langs.map((l) => {
+    const c = state.stats.campaigns.find((x) => x.book === state.book && x.lang === l && x.kind === 'launch');
+    const active = countOf({ lang: l, status: 'active' });
+    let st;
+    if (c?.completed_at) st = `<span class="badge ok">Sent</span> <span class="muted small">${esc(fmtDate(c.completed_at))}</span>`;
+    else if (c) st = `<span class="badge info">In progress</span>`;
+    else st = `<span class="badge">Not sent</span>`;
+    const delivered = c ? `<div class="muted small">${c.sent} delivered${c.failed ? ` · <span style="color:var(--bad)">${c.failed} failed</span>` : ''}</div>` : '';
+    return `<div class="lcard">
+      <h3><span class="chip">${l}</span> ${esc(LANG[l])} edition</h3>
+      <div>${st}</div>
+      <div><div class="big">${active}</div><div class="muted small">active subscriber${active === 1 ? '' : 's'}</div>${delivered}</div>
+      <div class="row">
+        <button class="btn" data-prev="${l}">${ICON.eye}Preview email</button>
+        ${c?.completed_at ? '' : `<button class="btn primary" data-send="${l}" ${live && active ? '' : 'disabled'} title="${live ? (active ? '' : 'No active subscribers') : 'Mail is in test mode'}">${ICON.send}${c ? 'Resume sending' : 'Send announcement'}</button>`}
+      </div></div>`;
+  }).join('')}</div>
+  <div class="note info" style="margin-top:14px">Send only when the book is actually out. Each edition’s announcement can be sent once; anyone already emailed is never emailed again.</div>`;
+  $('#launch').querySelectorAll('[data-prev]').forEach((x) => x.onclick = () => preview(x.dataset.prev));
+  $('#launch').querySelectorAll('[data-send]').forEach((x) => x.onclick = () => send(x.dataset.send));
+}
+
+async function preview(lang) {
+  try {
+    const d = await apiJson('/launch', { method: 'POST', body: JSON.stringify({ book: state.book, lang, preview: true }) });
+    if (d.alreadySent) return toast('Already sent on ' + fmtDate(Date.parse(d.completedAt)));
+    modal.onOpen = (scrim) => { const f = scrim.querySelector('iframe'); if (f) f.srcdoc = d.sample.html; };
+    await modal({
+      title: 'Email preview', wide: true,
+      text: `Would go to <b>${d.wouldSendTo}</b> active ${LANG[lang]} subscriber${d.wouldSendTo === 1 ? '' : 's'}.`,
+      body: `<dl class="kv"><dt>Subject</dt><dd><b dir="auto">${esc(d.sample.subject)}</b></dd></dl><iframe class="preview" sandbox="" title="Email preview"></iframe>`,
+      actions: [{ label: 'Close', value: null }],
+    });
+    modal.onOpen = null;
+  } catch (e) { modal.onOpen = null; if (e.message !== 'unauthorized') toast(e.message, true); }
+}
+
+async function send(lang) {
+  const word = `${state.book}:${lang}`;
+  const n = countOf({ lang, status: 'active' });
+  const ok = await modal({
+    title: `Send the ${LANG[lang]} launch announcement?`,
+    text: `This emails <b>${n}</b> active subscriber${n === 1 ? '' : 's'} now. It can’t be undone or sent again.`,
+    body: `<label for="cw">Type <code>${esc(word)}</code> to confirm</label><input type="text" id="cw" autocomplete="off" spellcheck="false">`,
+    actions: [{ label: 'Cancel', value: false }, { label: 'Send now', cls: 'danger', value: true, guard: (s) => s.querySelector('#cw').value.trim() === word }],
+  });
+  if (!ok) return;
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  scrim.innerHTML = `<div class="modal"><div class="modal-h"><h3>Sending…</h3><p id="sp">Starting</p></div><div class="modal-b"><div class="progress"><i id="pb"></i></div></div></div>`;
+  document.body.appendChild(scrim);
+  let sent = 0, failed = 0;
+  try {
+    for (;;) {
+      const d = await apiJson('/launch', { method: 'POST', body: JSON.stringify({ book: state.book, lang, confirm: word }) });
+      if (d.alreadySent) break;
+      sent += d.sentThisBatch || 0; failed += d.failedThisBatch || 0;
+      $('#sp').textContent = `${sent} sent${failed ? `, ${failed} failed` : ''}, ${d.remaining} left`;
+      $('#pb').style.width = Math.round((sent / Math.max(1, sent + d.remaining)) * 100) + '%';
+      if (d.done || !d.sentThisBatch) break;
+    }
+    toast(failed ? `Sent ${sent}; ${failed} failed. Press “Resume sending” to retry them.` : `Announcement sent to ${sent}`, !!failed);
+  } catch (e) { if (e.message !== 'unauthorized') toast('Sending stopped: ' + e.message, true); }
+  scrim.remove();
+  refresh();
+}
+
+// ---------- boot ----------
+async function refresh(manual) {
+  try {
+    state.stats = await apiJson('/stats');
+    renderStats(); renderChart(); renderLaunch(); await loadList();
+    if (manual) toast('Up to date');
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
+async function boot() {
+  if (!state.token) return renderLogin();
+  try {
+    state.stats = await apiJson('/stats');
+  } catch (e) {
+    if (e.message !== 'unauthorized') renderLogin('Could not reach the server: ' + e.message);
+    return;
+  }
+  const books = Object.keys(state.stats.books);
+  if (!books.includes(state.book)) state.book = books[0];
+  renderShell();
+}
+boot();
+</script>
+</body>
+</html>
