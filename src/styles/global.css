@@ -343,4 +343,4 @@ article h1 { font-size: clamp(1.7rem, 5vw, 2.35rem); font-weight: 600; line-heig
 .translation-note { margin: 0 0 18px; padding: 10px 14px; border-inline-start: 3px solid var(--rule); font-size: 14px; color: var(--muted); }
 
 /* Long unbroken names in titles (e.g. ReflectionConstant::inNamespace()) must wrap, not push the page sideways on phones. */
-article h1, .post-body h2, .post-body h3, .related h3 { overflow-wrap: break-word; }
+article h1, .post-body h2, .post-body h3, .related h3, .project h2 { overflow-wrap: anywhere; }

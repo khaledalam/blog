@@ -10,7 +10,7 @@ import { ui } from './ui.mjs';
 export function feed(context: APIContext, lang: 'en' | 'ar') {
   const site = context.site?.href ?? `${SITE.url}/`;
   const t = ui(lang);
-  const posts = (lang === 'ar' ? allPosts.filter((p) => p.lang === 'ar') : allPosts.filter((p) => !p.translationOf))
+  const posts = allPosts.filter((p) => p.lang === lang)
     .slice()
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const newest = posts.map((p) => new Date(p.modified || p.date).getTime()).sort((a, b) => b - a)[0];

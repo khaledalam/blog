@@ -11,7 +11,7 @@ interface Props { lang?: string }
 const { lang = 'en' } = Astro.props;
 const t = ui(lang);
 const AR = lang === 'ar';
-const posts = (AR ? allPosts.filter(p => p.lang === 'ar') : allPosts.filter(p => !p.translationOf))
+const posts = allPosts.filter(p => p.lang === lang)
   .slice()
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 const home = url(SITE.url, t.home);
