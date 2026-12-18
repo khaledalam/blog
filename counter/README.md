@@ -130,3 +130,63 @@ https://views.khaledalam.net/admin/feed.xml?token=<ADMIN_TOKEN>
 Pending comments appear as feed items, so the reader notifies you. The token is
 in the query string because feed readers cannot send headers — treat that URL as
 a secret. The `/admin` tab title also shows the pending count.
+
+## Book waitlist (khaledalam.net/books/*)
+
+`src/waitlist.js`, schema in `waitlist-schema.sql`, tests in `test/` (`npm test`;
+they run against a throwaway local D1 database with a fake mailer, so nothing is sent).
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/waitlist/subscribe` | `{ email, book, lang, source, consent, website }`, JSON or a plain form post |
+| GET/POST | `/waitlist/confirm?t=` | double opt-in confirmation (GET shows a button; POST confirms) |
+| GET/POST | `/waitlist/unsubscribe?t=` | unsubscribe; POST is also the RFC 8058 one-click target |
+| GET | `/waitlist/admin` | admin page: counts, CSV export, launch announcement (token-gated) |
+| GET | `/waitlist/admin/stats` | needs `X-Admin-Token` |
+| GET | `/waitlist/admin/export.csv?book=` | needs `X-Admin-Token` |
+| POST | `/waitlist/admin/launch` | `{ book, lang, confirm: "<book>:<lang>" }`, needs `X-Admin-Token` |
+
+- Emails are trimmed, NFKC-normalized, lowercased, with RTL/zero-width marks
+  stripped. One row per (book, email), so duplicates are a no-op and the reply
+  is the same as for a new signup.
+- Spam: honeypot field `website` (accepted silently, never stored) and 5 attempts
+  per IP per 10 minutes. IPs are stored only as salted hashes.
+- Stored per subscriber: email, book, page language, status
+  (`pending`/`active`/`unsubscribed`), source URL, consent + consent time,
+  signup / confirmed / unsubscribed times.
+
+### Mail is off until you turn it on
+
+With no configuration the Worker **sends nothing**: signups become `active`
+immediately and the launch button only shows a preview. To send:
+
+```bash
+npx wrangler d1 execute blog-views --remote --file=waitlist-schema.sql   # once
+npx wrangler secret put MAIL_MODE        # live
+npx wrangler secret put MAIL_PROVIDER    # resend  (or cloudflare)
+npx wrangler secret put MAIL_FROM        # Khaled Alam <books@khaledalam.net>
+npx wrangler secret put RESEND_API_KEY   # only for resend
+npx wrangler deploy
+```
+
+- **resend**: needs a Resend account with `khaledalam.net` verified (SPF/DKIM
+  DNS records in Cloudflare). The free tier is 3,000 emails a month and 100 a day.
+- **cloudflare**: Cloudflare Email Service. Needs `npx wrangler email sending
+  enable khaledalam.net` (currently fails as Unauthorized: it needs a Dashboard
+  step) and `[[send_email]] name = "EMAIL"` in `wrangler.toml`. Cloudflare
+  allows transactional mail only, so use it for confirmations, not the launch
+  announcement.
+- With live mail, double opt-in is on: new signups are `pending` until they click
+  the confirmation link. `DOUBLE_OPT_IN=off` turns that off. People who signed up
+  before mail went live are already `active` (they gave consent on the form).
+
+### Launch announcement
+
+`/waitlist/admin` → choose book + language → **Preview** (recipient count and
+the rendered email) → **Send…** and type `freedom:ar` to confirm. It sends in
+batches of 25 until done.
+Only `active` subscribers get it, each one once (the `waitlist_deliveries` primary key).
+A completed campaign can never run again (`UNIQUE(book, lang, kind)`). Failed
+deliveries stay in the log and are retried on the next Send. Every email carries
+an unsubscribe link and `List-Unsubscribe` headers. The wording is in `COPY` in
+`src/waitlist.js`: review it before launch.

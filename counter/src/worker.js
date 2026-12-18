@@ -19,6 +19,10 @@
 //
 // Comments are held for approval — nothing a reader submits is ever publicly
 // visible before it is approved.
+//
+// Book waitlist (khaledalam.net/books/*): /waitlist/* — see src/waitlist.js.
+
+import { handleWaitlist } from './waitlist.js';
 
 const ALLOW = new Set([
   'https://blog.khaledalam.net',
@@ -146,6 +150,10 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers });
 
     try {
+      // ---------- book waitlist ----------
+      const waitlist = await handleWaitlist(request, env, url, corsHeaders(origin));
+      if (waitlist) return waitlist;
+
       // ---------- admin ----------
       if (url.pathname === '/admin') {
         return new Response(ADMIN_HTML, {
