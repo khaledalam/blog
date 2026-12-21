@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { notifyOwner, alertFor } from '../src/notify.js';
 
 const HOOK = 'https://hooks.slack.com/services/T/B/x';
-function fakeFetch(status = 200) {
+function fakeFetch(status = 200, reply = 'ok') {
   const calls = [];
-  return { calls, fetch: async (u, init) => (calls.push({ u, body: JSON.parse(init.body) }), new Response('ok', { status })) };
+  return { calls, fetch: async (u, init) => (calls.push({ u, init, body: JSON.parse(init.body) }), new Response(reply, { status })) };
 }
 function fakeMailer(ok = true) {
   const sent = [];
@@ -54,4 +54,15 @@ test('alert email escapes what visitors typed', async () => {
   await notifyOwner({ NOTIFY_EMAIL: 'o@example.com' }, { ...signup, source: '<script>x</script>' }, { mailer: m });
   assert.doesNotMatch(m.sent[0].html, /<script>/);
   assert.match(m.sent[0].html, /&lt;script&gt;/);
+});
+
+test('bot token posts to the channel with chat.postMessage, and reads Slack’s ok:false', async () => {
+  const env = { SLACK_BOT_TOKEN: 'xoxb-test', SLACK_CHANNEL: 'C123' };
+  const f = fakeFetch(200, JSON.stringify({ ok: true }));
+  assert.deepEqual(await notifyOwner(env, sale, { fetcher: f.fetch, mailer: fakeMailer() }), { slack: 'sent', email: 'off' });
+  assert.equal(f.calls[0].u, 'https://slack.com/api/chat.postMessage');
+  assert.equal(f.calls[0].init.headers.Authorization, 'Bearer xoxb-test');
+  assert.equal(f.calls[0].body.channel, 'C123');
+  const bad = fakeFetch(200, JSON.stringify({ ok: false, error: 'not_in_channel' }));
+  assert.deepEqual(await notifyOwner(env, sale, { fetcher: bad.fetch, mailer: fakeMailer() }), { slack: 'failed', email: 'off' });
 });

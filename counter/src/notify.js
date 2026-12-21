@@ -2,7 +2,9 @@
 // joins a waitlist or buys a book.
 //
 // Secrets (each channel is off until its secret is set):
-//   SLACK_WEBHOOK_URL   Slack incoming-webhook URL for the alerts channel
+//   SLACK_BOT_TOKEN + SLACK_CHANNEL   Slack bot token (chat:write) and channel id;
+//                                     the bot must be a member of a private channel
+//   SLACK_WEBHOOK_URL   or: a Slack incoming-webhook URL (used when no bot token is set)
 //   NOTIFY_EMAIL        address that receives alert emails (sent with the waitlist mailer)
 //
 // Alerts never throw and never block the visitor: handlers hand the promise to
@@ -56,10 +58,22 @@ export function alertFor(event) {
 
 async function toSlack(env, fetcher, a) {
   const text = `${a.emoji} *${a.title}*\n` + a.lines.map(([k, v]) => `*${k}:* ${v}`).join('\n');
+  const msg = { text, unfurl_links: false, unfurl_media: false };
+  if (env.SLACK_BOT_TOKEN) {
+    const r = await fetcher('https://slack.com/api/chat.postMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8', Authorization: `Bearer ${env.SLACK_BOT_TOKEN}` },
+      body: JSON.stringify({ channel: env.SLACK_CHANNEL, ...msg }),
+    });
+    // The Web API answers 200 with { ok: false, error } for most failures.
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) throw new Error(`slack ${r.status} ${out.error || ''}`.trim());
+    return;
+  }
   const r = await fetcher(env.SLACK_WEBHOOK_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, unfurl_links: false, unfurl_media: false }),
+    body: JSON.stringify(msg),
   });
   if (!r.ok) throw new Error(`slack ${r.status} ${(await r.text().catch(() => '')).slice(0, 100)}`);
 }
@@ -97,7 +111,7 @@ export async function notifyOwner(env, event, opts = {}) {
     }
   };
   const [slack, email] = await Promise.all([
-    run(env.SLACK_WEBHOOK_URL, () => toSlack(env, fetcher, a), 'slack'),
+    run((env.SLACK_BOT_TOKEN && env.SLACK_CHANNEL) || env.SLACK_WEBHOOK_URL, () => toSlack(env, fetcher, a), 'slack'),
     run(env.NOTIFY_EMAIL, () => toEmail(env, mailer, a), 'email'),
   ]);
   return { slack, email };
