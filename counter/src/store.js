@@ -164,6 +164,7 @@ export async function handleStore(request, env, url, cors, opts = {}) {
   const now = opts.now ? opts.now() : Date.now();
   const fetcher = opts.fetch || fetch;
   const mailer = opts.mailer || makeMailer(env);
+  const notify = opts.notify || (() => {});
   const path = url.pathname;
   const json = (obj, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -198,7 +199,10 @@ export async function handleStore(request, env, url, cors, opts = {}) {
       .bind(session.id, pi, book, lang, email, session.amount_total ?? null, session.currency || null, now, randomToken())
       .run();
     const order = await db.prepare('SELECT * FROM store_orders WHERE session_id = ?').bind(session.id).first();
-    if (ins.meta?.changes) await sendDownloadEmail(order);
+    if (ins.meta?.changes) {
+      await sendDownloadEmail(order);
+      notify({ kind: 'purchase', book, lang, email, amount: order.amount, currency: order.currency, sessionId: session.id });
+    }
     return order;
   }
 

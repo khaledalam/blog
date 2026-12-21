@@ -45,7 +45,7 @@ function fakeMailer(live = true, failFor = new Set()) {
 }
 
 let ipCounter = 0;
-async function call(path, { method = 'GET', body, form, ip, admin, mailer = fakeMailer(false), env = {} } = {}) {
+async function call(path, { method = 'GET', body, form, ip, admin, mailer = fakeMailer(false), env = {}, notify } = {}) {
   const headers = { 'CF-Connecting-IP': ip || `10.0.0.${++ipCounter}` };
   let payload;
   if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
@@ -53,7 +53,7 @@ async function call(path, { method = 'GET', body, form, ip, admin, mailer = fake
   if (admin) headers['X-Admin-Token'] = admin;
   const url = new URL(ORIGIN + path);
   const req = new Request(url, { method, headers, body: payload, redirect: 'manual' });
-  return handleWaitlist(req, { blog_views: db, ADMIN_TOKEN: ADMIN, ...env }, url, {}, { mailer });
+  return handleWaitlist(req, { blog_views: db, ADMIN_TOKEN: ADMIN, ...env }, url, {}, { mailer, notify });
 }
 const sub = (email, extra = {}) => ({ email, book: 'freedom', lang: 'ar', consent: true, source: 'https://khaledalam.net/books/freedom/?utm=x', ...extra });
 const row = (email) => db.prepare('SELECT * FROM waitlist_subscribers WHERE email = ?').bind(email).first();
@@ -359,4 +359,19 @@ test('admin actions: unsubscribe, delete, resend', async () => {
   assert.equal((await post({ id: id3, action: 'resend' }, live)).status, 200);
   assert.equal(live.sent.length, before + 1);
   assert.equal((await post({ id: id1, action: 'resend' }, live)).status, 400, 'not for unsubscribed');
+});
+
+test('owner alert: one per new or returning signup, none for duplicates', async () => {
+  const alerts = [];
+  const notify = (e) => alerts.push(e);
+  const body = { email: 'Alert.Me@Example.com', book: 'freedom', lang: 'en', consent: true, source: 'https://khaledalam.net/en/books/freedom/' };
+  await call('/waitlist/subscribe', { method: 'POST', body, ip: '10.9.0.1', notify });
+  await call('/waitlist/subscribe', { method: 'POST', body, ip: '10.9.0.2', notify });
+  assert.equal(alerts.length, 1);
+  assert.deepEqual(
+    { kind: alerts[0].kind, email: alerts[0].email, lang: alerts[0].lang, resubscribed: alerts[0].resubscribed },
+    { kind: 'signup', email: 'alert.me@example.com', lang: 'en', resubscribed: false },
+  );
+  await call('/waitlist/subscribe', { method: 'POST', body: { ...body, website: 'spam' }, ip: '10.9.0.3', notify });
+  assert.equal(alerts.length, 1, 'honeypot hits do not alert');
 });

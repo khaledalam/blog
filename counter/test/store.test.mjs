@@ -63,7 +63,7 @@ function fakeStripe() {
   return { fetch, calls, sessions, pay };
 }
 
-async function call(path, { method = 'GET', body, form, admin, headers = {}, raw, stripe = fakeStripe(), mailer = fakeMailer(), env = {} } = {}) {
+async function call(path, { method = 'GET', body, form, admin, headers = {}, raw, stripe = fakeStripe(), mailer = fakeMailer(), env = {}, notify } = {}) {
   let payload;
   if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
   if (form) { headers['Content-Type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(form).toString(); }
@@ -71,13 +71,13 @@ async function call(path, { method = 'GET', body, form, admin, headers = {}, raw
   if (admin) headers['X-Admin-Token'] = admin;
   const url = new URL(ORIGIN + path);
   const req = new Request(url, { method, headers, body: payload, redirect: 'manual' });
-  return handleStore(req, { ...ENV(), ...env }, url, {}, { fetch: stripe.fetch, mailer, now: () => NOW });
+  return handleStore(req, { ...ENV(), ...env }, url, {}, { fetch: stripe.fetch, mailer, now: () => NOW, notify });
 }
 
-async function webhook(event, { stripe, mailer, secret = WHSEC, t = Math.floor(NOW / 1000) } = {}) {
+async function webhook(event, { stripe, mailer, notify, secret = WHSEC, t = Math.floor(NOW / 1000) } = {}) {
   const raw = JSON.stringify(event);
   const sig = `t=${t},v1=${await hmacHex(secret, `${t}.${raw}`)}`;
-  return call('/store/webhook', { method: 'POST', raw, headers: { 'Stripe-Signature': sig, 'Content-Type': 'application/json' }, stripe, mailer });
+  return call('/store/webhook', { method: 'POST', raw, headers: { 'Stripe-Signature': sig, 'Content-Type': 'application/json' }, stripe, mailer, notify });
 }
 const order = (sid) => db.prepare('SELECT * FROM store_orders WHERE session_id = ?').bind(sid).first();
 
@@ -135,8 +135,12 @@ test('paid webhook: one order, one email, even when Stripe retries', async () =>
   const sid = firstSession(stripe);
   const s = stripe.pay(sid);
   const ev = { id: 'evt_1', type: 'checkout.session.completed', data: { object: s } };
-  assert.equal((await webhook(ev, { stripe, mailer })).status, 200);
-  assert.equal((await webhook(ev, { stripe, mailer })).status, 200);
+  const alerts = [];
+  const notify = (e) => alerts.push(e);
+  assert.equal((await webhook(ev, { stripe, mailer, notify })).status, 200);
+  assert.equal((await webhook(ev, { stripe, mailer, notify })).status, 200);
+  assert.equal(alerts.length, 1, 'one owner alert per order, not per retry');
+  assert.deepEqual({ kind: alerts[0].kind, email: alerts[0].email, amount: alerts[0].amount }, { kind: 'purchase', email: 'buyer@example.com', amount: 1500 });
   const o = await order(sid);
   assert.equal(o.email, 'buyer@example.com');
   assert.equal(o.status, 'paid');

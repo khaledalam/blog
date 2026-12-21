@@ -303,13 +303,14 @@ function tokenPage(sub, kind, done) {
 
 /**
  * Returns a Response for /waitlist/* paths, or null for anything else.
- * opts.mailer and opts.now exist for tests.
+ * opts.notify(event) receives owner alerts; opts.mailer and opts.now exist for tests.
  */
 export async function handleWaitlist(request, env, url, cors, opts = {}) {
   if (!url.pathname.startsWith('/waitlist/')) return null;
   const db = env.blog_views;
   const now = opts.now ? opts.now() : Date.now();
   const mailer = opts.mailer || makeMailer(env);
+  const notify = opts.notify || (() => {});
   const json = (obj, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   const path = url.pathname;
@@ -369,7 +370,9 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
       .first();
 
     let sub;
+    let isNew = false; // a new or returning signup, as opposed to a resent confirmation
     if (!existing) {
+      isNew = true;
       sub = { token: randomToken(), status };
       // ON CONFLICT covers two simultaneous submissions of the same address.
       const ins = await db
@@ -384,6 +387,7 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
       if (!ins.meta?.changes) return reply({ ok: true, status });
     } else if (existing.status === 'unsubscribed') {
       // Signing up again is fresh consent.
+      isNew = 'returning';
       sub = { token: existing.token, status };
       await db
         .prepare(
@@ -408,6 +412,7 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
       }
       await db.prepare('UPDATE waitlist_subscribers SET confirm_sent_at = ? WHERE token = ?').bind(now, sub.token).run();
     }
+    if (isNew) notify({ kind: 'signup', book, lang, email, status: sub.status, source, resubscribed: isNew === 'returning' });
     return reply({ ok: true, status: sub.status });
   }
 

@@ -25,6 +25,7 @@
 
 import { handleWaitlist } from './waitlist.js';
 import { handleStore } from './store.js';
+import { notifyOwner } from './notify.js';
 
 const ALLOW = new Set([
   'https://blog.khaledalam.net',
@@ -142,7 +143,9 @@ if (tok()) load();
 </script>`;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    // Owner alerts run after the response is sent (src/notify.js).
+    const notify = (event) => ctx.waitUntil(notifyOwner(env, event));
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
     const headers = { ...corsHeaders(origin), 'Content-Type': 'application/json' };
@@ -153,11 +156,11 @@ export default {
 
     try {
       // ---------- book waitlist ----------
-      const waitlist = await handleWaitlist(request, env, url, corsHeaders(origin));
+      const waitlist = await handleWaitlist(request, env, url, corsHeaders(origin), { notify });
       if (waitlist) return waitlist;
 
       // ---------- book sales (Stripe) ----------
-      const store = await handleStore(request, env, url, corsHeaders(origin));
+      const store = await handleStore(request, env, url, corsHeaders(origin), { notify });
       if (store) return store;
 
       // ---------- admin ----------
