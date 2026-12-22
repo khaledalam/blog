@@ -200,7 +200,11 @@ export async function handleStore(request, env, url, cors, opts = {}) {
       .run();
     const order = await db.prepare('SELECT * FROM store_orders WHERE session_id = ?').bind(session.id).first();
     if (ins.meta?.changes) {
-      await sendDownloadEmail(order);
+      const sent = await sendDownloadEmail(order);
+      if (!sent.ok) {
+        notify({ kind: 'problem', what: 'Download email not sent', book, lang, email, sessionId: session.id, error: sent.error,
+          action: 'The buyer paid but has no link. Resend it from the admin page (views.khaledalam.net/admin).' });
+      }
       notify({ kind: 'purchase', book, lang, email, amount: order.amount, currency: order.currency, sessionId: session.id });
     }
     return order;
@@ -243,6 +247,8 @@ export async function handleStore(request, env, url, cors, opts = {}) {
       return isForm ? Response.redirect(session.url, 303) : json({ url: session.url });
     } catch (e) {
       console.log('[store] checkout failed', e.message);
+      notify({ kind: 'problem', what: 'Checkout failed', book, lang, error: e.message,
+        action: 'A visitor could not reach the payment page. Check the Stripe key and price.' });
       return isForm ? msgPage(lang, COPY[langOf(lang)].error, '', 502) : json({ error: 'checkout_failed' }, 502);
     }
   }
@@ -290,6 +296,10 @@ export async function handleStore(request, env, url, cors, opts = {}) {
       }
     } catch (e) {
       console.log('[store] webhook failed', event.type, e.message);
+      const o = event.data?.object || {};
+      notify({ kind: 'problem', what: `Stripe webhook failed (${event.type})`, book: o.metadata?.book, lang: o.metadata?.lang,
+        email: o.customer_details?.email, sessionId: o.object === 'checkout.session' ? o.id : undefined, error: e.message,
+        action: 'Stripe will retry. If this repeats, the order may not be recorded.' });
       return json({ error: 'failed' }, 500); // Stripe retries
     }
     return json({ received: true });
@@ -313,6 +323,10 @@ export async function handleStore(request, env, url, cors, opts = {}) {
     }
     const file = FILES[order.book]?.[order.lang];
     const obj = file && env.BOOK_FILES ? await env.BOOK_FILES.get(`${order.book}/${order.lang}`, { type: 'arrayBuffer' }) : null;
+    if (!obj) {
+      notify({ kind: 'problem', what: 'Book file missing', book: order.book, lang: order.lang, email: order.email, sessionId: order.session_id,
+        error: `no ${order.book}/${order.lang} in BOOK_FILES`, action: 'A buyer tried to download. Upload the file: npm run upload-book.' });
+    }
     if (!obj) return msgPage(order.lang, c.downloadTitle, `<p>${esc(c.notReady)}</p><p><a href="mailto:${SUPPORT}">${SUPPORT}</a></p>`, 503);
     const counted = await db
       .prepare('UPDATE store_orders SET downloads = downloads + 1, last_download_at = ? WHERE id = ? AND downloads < ?')

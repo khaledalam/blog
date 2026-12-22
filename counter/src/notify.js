@@ -1,5 +1,6 @@
 // Owner alerts: a Slack message and an email to the site owner when someone
-// joins a waitlist or buys a book.
+// joins a waitlist or buys a book, and when the store hits a problem that
+// needs a person (a buyer who paid but got no email, a failed checkout, ...).
 //
 // Secrets (each channel is off until its secret is set):
 //   SLACK_BOT_TOKEN + SLACK_CHANNEL   Slack bot token (chat:write) and channel id;
@@ -29,6 +30,21 @@ const bookTitle = (book, lang) => BOOKS[book]?.title?.[lang] || BOOKS[book]?.tit
 // Builds the alert text for an event. Exported for tests.
 export function alertFor(event) {
   const edition = `${bookTitle(event.book, event.lang)} (${LANG_NAME[event.lang] || event.lang})`;
+  if (event.kind === 'problem') {
+    return {
+      subject: `Store problem: ${event.what}`,
+      lines: [
+        ['What', event.what],
+        ...(event.book ? [['Book', edition]] : []),
+        ...(event.email ? [['Buyer', event.email]] : []),
+        ['Error', String(event.error || 'unknown').slice(0, 300)],
+        ...(event.sessionId ? [['Stripe session', event.sessionId]] : []),
+        ['Action', event.action || 'Check the Worker logs.'],
+      ],
+      emoji: ':x:',
+      title: 'Store problem',
+    };
+  }
   if (event.kind === 'purchase') {
     const price = money(event.amount, event.currency);
     return {

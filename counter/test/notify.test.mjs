@@ -66,3 +66,14 @@ test('bot token posts to the channel with chat.postMessage, and reads Slack’s 
   const bad = fakeFetch(200, JSON.stringify({ ok: false, error: 'not_in_channel' }));
   assert.deepEqual(await notifyOwner(env, sale, { fetcher: bad.fetch, mailer: fakeMailer() }), { slack: 'failed', email: 'off' });
 });
+
+test('problem alerts say what broke and what to do', () => {
+  const a = alertFor({ kind: 'problem', what: 'Download email not sent', book: 'freedom', lang: 'ar', email: 'b@x.com', error: 'down', action: 'Resend it.' });
+  assert.equal(a.subject, 'Store problem: Download email not sent');
+  assert.equal(a.emoji, ':x:');
+  const keys = Object.fromEntries(a.lines);
+  assert.equal(keys.Buyer, 'b@x.com');
+  assert.equal(keys.Error, 'down');
+  assert.equal(keys.Action, 'Resend it.');
+  assert.ok(!('Stripe session' in keys), 'empty fields are left out');
+});

@@ -242,3 +242,36 @@ test('admin: orders list and actions need the token', async () => {
   const refunded = d.orders.find((o) => o.status === 'refunded');
   assert.equal((await call('/store/admin/order', { method: 'POST', body: { id: refunded.id, action: 'resend' }, admin: ADMIN })).status, 400);
 });
+
+test('problems alert the owner: email not sent, checkout failed, file missing', async () => {
+  // Paid, but the download email bounces.
+  const stripe = fakeStripe();
+  const failing = { live: true, sent: [], async send() { return { ok: false, error: 'mail provider down' }; } };
+  await call('/store/checkout', { method: 'POST', form: { book: 'freedom', lang: 'ar' }, stripe });
+  const sid = [...stripe.sessions.keys()].pop();
+  const alerts = [];
+  const notify = (e) => alerts.push(e);
+  assert.equal((await webhook({ id: 'evt_p1', type: 'checkout.session.completed', data: { object: stripe.pay(sid, 'p1@example.com') } }, { stripe, mailer: failing, notify })).status, 200);
+  const p = alerts.find((a) => a.kind === 'problem');
+  assert.equal(p.what, 'Download email not sent');
+  assert.equal(p.email, 'p1@example.com');
+  assert.equal(p.error, 'mail provider down');
+  assert.ok(alerts.some((a) => a.kind === 'purchase'), 'the sale is still reported');
+
+  // Stripe refuses to create a session.
+  const broken = { fetch: async () => Response.json({ error: { message: 'Invalid API Key' } }, { status: 401 }), calls: [], sessions: new Map() };
+  const a2 = [];
+  assert.equal((await call('/store/checkout', { method: 'POST', form: { book: 'freedom', lang: 'ar' }, stripe: broken, notify: (e) => a2.push(e) })).status, 502);
+  assert.equal(a2[0].what, 'Checkout failed');
+  assert.match(a2[0].error, /Invalid API Key/);
+
+  // A buyer tries to download, but the file is gone.
+  const o = await order(sid);
+  await kv.delete('freedom/ar');
+  const a3 = [];
+  const form = new URLSearchParams({ t: o.token });
+  const res = await call('/store/download', { method: 'POST', raw: form.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, notify: (e) => a3.push(e) });
+  await kv.put('freedom/ar', new TextEncoder().encode('%PDF-fake-book'));
+  assert.equal(res.status, 503);
+  assert.equal(a3[0].what, 'Book file missing');
+});
