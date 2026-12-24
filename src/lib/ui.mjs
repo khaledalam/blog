@@ -1,4 +1,12 @@
-// Interface text for English and Arabic pages. Post text itself comes from posts.mjs.
+// Interface text. English and Arabic are written out here; the other languages are plain
+// strings in src/data/ui.json ({n} is a number). Post text itself comes from posts.mjs.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const json = (f) => JSON.parse(readFileSync(join(process.cwd(), 'src/data', f), 'utf8'));
+// Every language of both sites, in menu order. Copied from khaledalam.net's _i18n/languages.json.
+export const LANGS = json('languages.json');
+
 const UI = {
   en: {
     home: '/',
@@ -32,7 +40,6 @@ const UI = {
     aboutMe: 'About me',
     toggleTheme: 'Toggle dark mode',
     anchor: 'Link to this section',
-    switchTo: 'اقرأ بالعربية',
     translated: 'English translation of the original Arabic post.',
     dateLocale: 'en-US',
     elsewhere: 'Elsewhere',
@@ -71,7 +78,6 @@ const UI = {
     aboutMe: 'نبذة عني',
     toggleTheme: 'تبديل الوضع الداكن',
     anchor: 'رابط إلى هذا القسم',
-    switchTo: 'Read in English',
     translated: 'ترجمة عربية للمقال الإنجليزي الأصلي.',
     dateLocale: 'ar-u-nu-latn',
     elsewhere: 'روابط أخرى',
@@ -80,6 +86,28 @@ const UI = {
   },
 };
 
-export const ui = (lang) => UI[lang === 'ar' ? 'ar' : 'en'];
+UI.en.comments = { title: 'Comments', empty: 'No comments yet — be the first.', name: 'Name', comment: 'Comment', post: 'Post comment',
+  reviewed: 'Comments are reviewed before they appear.', fill: 'Please fill in your name and a comment.', sending: 'Sending…',
+  thanks: 'Thanks — your comment is awaiting review.', wrong: 'Something went wrong. Please try again.', offline: 'Could not reach the server. Please try again.', locale: undefined };
+UI.ar.comments = { title: 'التعليقات', empty: 'لا توجد تعليقات بعد. كن أول من يعلّق.', name: 'الاسم', comment: 'التعليق', post: 'أرسل التعليق',
+  reviewed: 'تُراجَع التعليقات قبل نشرها.', fill: 'يرجى كتابة اسمك وتعليقك.', sending: 'جارٍ الإرسال…',
+  thanks: 'شكراً، تعليقك بانتظار المراجعة.', wrong: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.', offline: 'تعذّر الوصول إلى الخادم. يرجى المحاولة مرة أخرى.', locale: 'ar-u-nu-latn' };
+
+for (const [lang, s] of Object.entries(json('ui.json'))) {
+  const L = LANGS[lang];
+  const site = `https://khaledalam.net${L.path}`;
+  const n = (text) => (v) => text.replace('{n}', v);
+  const t = { ...s, home: L.path, aboutUrl: site, cvUrl: `${site}cv/`, feed: `${L.path}feed.xml`, author: 'Khaled Alam', relatedLabel: s.related, dateLocale: `${L.tag}-u-nu-latn` };
+  for (const k of ['bio', 'minRead', 'views']) t[k] = n(s[k]);
+  t.topics = { '': s.t0, PHP: 'PHP', AI: s.AI, Projects: s.Projects, 'How-to': s['How-to'], Leadership: s.Leadership };
+  t.comments = { locale: t.dateLocale };
+  for (const k of Object.keys(s)) if (k.startsWith('c.')) t.comments[k.slice(2)] = s[k];
+  UI[lang] = t;
+}
+
+export const ui = (lang) => {
+  if (!UI[lang]) throw new Error(`no interface text for "${lang}"`);
+  return UI[lang];
+};
 export const fmtDate = (d, lang) =>
   new Date(d).toLocaleDateString(ui(lang).dateLocale, { year: 'numeric', month: 'short', day: 'numeric' });

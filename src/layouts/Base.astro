@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { SITE, PERSON, GA_ID, TAWK_PROPERTY, TAWK_WIDGET } from '../config';
 import Sidebar from '../components/Sidebar.astro';
-import { ui } from '../lib/ui.mjs';
+import { ui, LANGS } from '../lib/ui.mjs';
 
 interface Props {
   title: string;
@@ -10,7 +10,6 @@ interface Props {
   canonical?: string;
   ogImage?: string | null;
   lang?: string;
-  dir?: string;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>[];
   imageAlt?: string | null;
@@ -32,7 +31,6 @@ const {
   canonical = new URL(Astro.url.pathname, SITE.url).href,
   ogImage = null,
   lang = 'en',
-  dir = 'ltr',
   type = 'website',
   jsonLd = [],
   imageAlt = null,
@@ -44,13 +42,15 @@ const {
   alternates = [],
 } = Astro.props;
 const t = ui(lang);
+const L = LANGS[lang];
 const alt = (path: string) => new URL(path, SITE.url).href.replace(/%[0-9a-f]{2}/g, (s) => s.toUpperCase());
 const img = ogImage ? new URL(ogImage, SITE.url).href : `${SITE.url}/og-default.png`;
 // og-default.png is 1200x630; only override when the page supplied its own hero.
 const [ogW, ogH] = ogImage && imageW && imageH ? [imageW, imageH] : [1200, 630];
 // og-default.png is the blog's title card; describe it when a page has no hero of its own.
 const ogAlt = imageAlt || (ogImage ? null : `${t.siteTitle}: ${t.description}`);
-const ogLocale = lang === 'ar' ? 'ar_AR' : 'en_US';
+const ogLocaleOf = (l: string) => (l === 'ar' ? 'ar_AR' : LANGS[l].locale);
+const fonts = `https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700${L.font ? `&family=${L.font}` : ''}&display=swap`;
 
 // One @graph per page: the site, the person behind it, then whatever the page
 // itself is. Nodes cross-reference by @id so Google resolves a single entity.
@@ -75,7 +75,7 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
 );
 ---
 <!doctype html>
-<html lang={lang} dir={dir}>
+<html lang={L.tag} dir={L.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -96,8 +96,8 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
     <link rel="alternate" type="application/rss+xml" title={t.siteTitle} href={`${SITE.url}${t.feed}`} />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={t.siteTitle} />
-    <meta property="og:locale" content={ogLocale} />
-    {alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={a.lang === 'ar' ? 'ar_AR' : 'en_US'} />)}
+    <meta property="og:locale" content={ogLocaleOf(lang)} />
+    {alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={ogLocaleOf(a.lang)} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -124,8 +124,8 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Non-blocking: text renders at once in the metric-matched fallback, then swaps to Montserrat without shifting. -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" as="style" href={fonts} onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href={fonts} /></noscript>
     <script is:inline>
       // Apply the saved theme before first paint (no flash); otherwise follow the system.
       try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (_) {}

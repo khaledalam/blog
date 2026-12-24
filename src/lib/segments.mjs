@@ -49,7 +49,8 @@ function walk(html, onSegment) {
 
 export function extract(html) {
   const segs = [];
-  const { s } = walk(html, (inner) => (segs.push(inner), inner));
+  const alts = new Set(); // indexes that sit inside an alt="" attribute
+  const { s } = walk(html, (inner, alt) => (alt && alts.add(segs.length), segs.push(inner), inner));
   // Anything visible left outside a segment would stay in the original language.
   const left = s
     .replace(/\u0000PRE\d+\u0000/g, ' ')
@@ -58,7 +59,7 @@ export function extract(html) {
     .replace(/&[a-z#0-9]+;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return { segs, left };
+  return { segs, left, alts };
 }
 
 export const hashOf = (segs) => createHash('sha256').update(segs.join('\u0003')).digest('hex').slice(0, 16);

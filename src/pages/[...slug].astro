@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Views from '../components/Views.astro';
 import Comments from '../components/Comments.astro';
+import LangMenu from '../components/LangMenu.astro';
 import { SITE, PERSON, COUNTER_URL } from '../config';
 import { allPosts, url } from '../lib/posts.mjs';
-import { ui, fmtDate } from '../lib/ui.mjs';
+import { ui, fmtDate, LANGS } from '../lib/ui.mjs';
 import { rewriteBody, size, webp } from '../lib/images';
 
 export function getStaticPaths() {
@@ -20,7 +21,9 @@ const { post } = Astro.props;
 const t = ui(post.lang);
 const fmt = (d: string) => fmtDate(d, post.lang);
 const canonical = url(SITE.url, post.path);
-const twin = post.alternates.find((a: { lang: string }) => a.lang !== post.lang);
+const L = LANGS[post.lang];
+// Hindi, Bengali and Urdu vowel signs are combining marks: without them a heading id breaks up inside words.
+const notInId = ['en', 'ar'].includes(post.lang) ? /[^\p{L}\p{N}]+/gu : /[^\p{L}\p{M}\p{N}]+/gu;
 
 // Body: real image sizes, lazy loading, WebP, no repeat of the hero; then heading anchors for the TOC.
 const toc: { id: string; text: string }[] = [];
@@ -30,7 +33,7 @@ const body = (await rewriteBody(post.html, post.hero)).replace(
   (m: string, level: string, attrs = '', inner: string) => {
     if (/\sid=/.test(attrs)) return m;
     const text = inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#?\w+;/g, '').trim();
-    let id = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
+    let id = text.toLowerCase().replace(notInId, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
     for (let n = 2; used.has(id); n++) id = `${id.replace(/-\d+$/, '')}-${n}`;
     used.add(id);
     if (level === '2') toc.push({ id, text });
@@ -42,7 +45,11 @@ const heroWebp = post.hero ? webp(post.hero) : null;
 const label = post.categories.find((c: string) => !['software', 'Uncategorized'].includes(c)) ?? t.software;
 const showViews = Boolean(COUNTER_URL) || post.views > 0;
 
-const wordCount = post.html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+const plainText = post.html.replace(/<[^>]*>/g, ' ');
+// Chinese has no spaces between words.
+const wordCount = post.lang === 'zh'
+  ? [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(plainText)].filter((s) => s.isWordLike).length
+  : plainText.split(/\s+/).filter(Boolean).length;
 
 // Related posts: most category overlap first, then most recent. Gives every post
 // inbound internal links instead of leaving older posts reachable only from the
@@ -78,7 +85,7 @@ const jsonLd = [
     dateModified: post.modified || post.date,
     author: { '@id': PERSON['@id'] },
     publisher: { '@id': PERSON['@id'] },
-    inLanguage: post.lang,
+    inLanguage: L.tag,
     wordCount,
     ...(original ? { translationOfWork: { '@id': `${url(SITE.url, original.path)}#article` } } : {}),
     ...(post.categories.length ? { articleSection: post.categories } : {}),
@@ -102,7 +109,6 @@ const jsonLd = [
   canonical={canonical}
   ogImage={post.hero}
   lang={post.lang}
-  dir={post.dir}
   type="article"
   jsonLd={jsonLd}
   imageAlt={post.heroAlt}
@@ -116,10 +122,10 @@ const jsonLd = [
     tags: post.tags,
   }}
 >
-  <article lang={post.lang} dir={post.dir}>
+  <article lang={L.tag} dir={post.dir}>
     <nav class="crumbs" aria-label={t.crumbs}>
       <a href={t.home}>{t.blog}</a><span aria-hidden="true">/</span><span class="label" dir="ltr">{label}</span>
-      {twin && <a class="lang-switch" href={twin.path} hreflang={twin.lang} lang={twin.lang} dir={twin.lang === 'ar' ? 'rtl' : 'ltr'}>{t.switchTo}</a>}
+      <LangMenu lang={post.lang} alternates={post.alternates} />
     </nav>
     <h1>{post.title}</h1>
     <div class="byline">
@@ -180,7 +186,7 @@ const jsonLd = [
     </aside>
   </article>
   {related.length > 0 && (
-    <nav class="related" aria-label={t.relatedLabel} lang={post.lang} dir={post.dir}>
+    <nav class="related" aria-label={t.relatedLabel} lang={L.tag} dir={post.dir}>
       <h2>{t.related}</h2>
       <ul>
         {related.map(r => (

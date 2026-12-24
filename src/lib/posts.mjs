@@ -3,7 +3,9 @@
 // Originals come from src/data/posts.json and keep their URLs (/<slug>/).
 // Translations live in src/data/i18n/<lang>/<post id>.json and are served at
 //   /ar/<original slug>/   Arabic versions of English posts
-//   /en/<own slug>/        English versions of Arabic posts (an English slug reads better)
+//   /<lang>/<original slug>/   the same for every other language in src/data/languages.json
+//   /en/<own slug>/        English versions of Arabic posts (an English slug reads better;
+//                          the other languages use it too)
 // A translation holds the translated title, description, alt text and the text segments of
 // the body (see segments.mjs); code blocks and images always come from the original.
 //
@@ -12,6 +14,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { extract, apply, hashOf } from './segments.mjs';
+import { LANGS } from './ui.mjs';
 
 const ROOT = process.cwd();
 const originals = JSON.parse(readFileSync(join(ROOT, 'src/data/posts.json'), 'utf8'));
@@ -44,12 +47,14 @@ export function bidi(html) {
 
 // A segment translated as "" removes that paragraph (e.g. a stray note left in the original).
 const dropEmpty = (html) => html.replace(/<p>\s*<\/p>\n?/g, '');
-const rtl = (lang, text) => (lang === 'ar' && text ? fixLatinBrackets(text) : text);
+const rtl = (lang, text) => (LANGS[lang].dir === 'rtl' && text ? fixLatinBrackets(text) : text);
 
 function build() {
   const list = originals.map((p) => ({ ...p, path: `/${p.slug}/`, key: p.slug, translationOf: null }));
   const byId = new Map(list.map((p) => [p.id, p]));
-  for (const t of readTranslations()) {
+  const translations = readTranslations();
+  const enSlug = new Map(translations.filter((t) => t.lang === 'en').map((t) => [t.of, t.slug]));
+  for (const t of translations) {
     const src = byId.get(t.of);
     if (!src) { stale.push(`${t.file}: no post with id ${t.of}`); continue; }
     const { segs } = extract(src.html);
@@ -59,7 +64,7 @@ function build() {
       stale.push(`${t.file}: "${src.title}" changed since it was translated (${segs.length} segments now, ${t.segments.length} translated)`);
       continue;
     }
-    const slug = t.slug || src.slug;
+    const slug = t.slug || (t.lang !== src.lang && enSlug.get(t.of)) || src.slug;
     const path = `/${t.lang}/${slug}/`;
     list.push({
       ...src,
@@ -68,13 +73,13 @@ function build() {
       path,
       key: `${t.lang}/${slug}`,
       lang: t.lang,
-      dir: t.lang === 'ar' ? 'rtl' : 'ltr',
+      dir: LANGS[t.lang].dir,
       title: rtl(t.lang, t.title),
       seoTitle: rtl(t.lang, t.seoTitle || t.title),
       description: rtl(t.lang, t.description),
       keyphrase: t.keyphrase || '',
       heroAlt: rtl(t.lang, t.heroAlt ?? src.heroAlt),
-      html: dropEmpty(t.lang === 'ar' ? bidi(apply(src.html, t.segments)) : apply(src.html, t.segments)),
+      html: dropEmpty(LANGS[t.lang].dir === 'rtl' ? bidi(apply(src.html, t.segments)) : apply(src.html, t.segments)),
       tags: t.tags || src.tags,
       readingMinutes: t.readingMinutes || src.readingMinutes,
       modified: t.modified || src.modified,
@@ -82,12 +87,14 @@ function build() {
       translationOf: src.id,
     });
   }
-  // Each page knows its other-language twin, for hreflang and the language switch.
+  const order = Object.keys(LANGS);
+  // Each page knows its versions in other languages, for hreflang and the language menu.
   for (const p of list) {
     const rootId = p.translationOf ?? p.id;
     p.alternates = list
       .filter((q) => (q.translationOf ?? q.id) === rootId)
-      .map((q) => ({ lang: q.lang, path: q.path }));
+      .map((q) => ({ lang: q.lang, path: q.path }))
+      .sort((a, b) => order.indexOf(a.lang) - order.indexOf(b.lang));
   }
   // Links between posts inside a translation go to the same-language version when there is one.
   const twinOf = new Map();
@@ -99,12 +106,13 @@ function build() {
       return to ? `href="${to}${hash}"` : m;
     });
   }
-  // And links to khaledalam.net pages that have an Arabic version go to that version.
-  const SITE_AR = { '/': '/ar/', '/cv/': '/ar/cv/', '/books/': '/ar/books/', '/inflation-rate/': '/ar/inflation-rate/', '/mini-command/': '/mini-command/ar/' };
+  // And links to khaledalam.net pages that have a version in the same language go to that version.
+  const TRANSLATED = ['/', '/cv/', '/books/', '/inflation-rate/'];
+  const sitePath = (lang, path) => (TRANSLATED.includes(path) ? `/${lang}${path}` : lang === 'ar' && path === '/mini-command/' ? '/mini-command/ar/' : path);
   for (const p of list) {
-    if (p.lang !== 'ar' || !p.translationOf) continue;
+    if (p.lang === 'en' || !p.translationOf) continue;
     p.html = p.html.replace(/href="https:\/\/khaledalam\.net(\/[^"#?]*)(#[^"]*)?"/g, (m, path, hash = '') =>
-      SITE_AR[path] ? `href="https://khaledalam.net${SITE_AR[path]}${hash}"` : m,
+      `href="https://khaledalam.net${sitePath(p.lang, path)}${hash}"`,
     );
   }
   if (stale.length) console.warn('[i18n] translations left out:\n  ' + stale.join('\n  '));
@@ -112,4 +120,6 @@ function build() {
 }
 
 export const allPosts = build();
+// Languages that have at least one post: each gets an index page and a feed.
+export const postLangs = Object.keys(LANGS).filter((l) => allPosts.some((p) => p.lang === l));
 export const url = (site, path) => enc(new URL(path, site).href);

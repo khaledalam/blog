@@ -1,0 +1,7 @@
+---
+import PostIndex from '../../components/PostIndex.astro';
+import { postLangs } from '../../lib/posts.mjs';
+
+export const getStaticPaths = () => postLangs.filter((l: string) => l !== 'en').map((lang: string) => ({ params: { lang } }));
+---
+<PostIndex lang={Astro.params.lang} />

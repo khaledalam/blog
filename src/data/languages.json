@@ -1,0 +1,85 @@
+{
+  "en": {
+    "name": "English",
+    "tag": "en",
+    "locale": "en_US",
+    "dir": "ltr",
+    "path": "/"
+  },
+  "zh": {
+    "name": "中文",
+    "tag": "zh-Hans",
+    "locale": "zh_CN",
+    "dir": "ltr",
+    "path": "/zh/"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "tag": "hi",
+    "locale": "hi_IN",
+    "dir": "ltr",
+    "path": "/hi/",
+    "font": "Noto+Sans+Devanagari:wght@400;500;600;700",
+    "family": "Noto Sans Devanagari"
+  },
+  "es": {
+    "name": "Español",
+    "tag": "es",
+    "locale": "es_ES",
+    "dir": "ltr",
+    "path": "/es/"
+  },
+  "ar": {
+    "name": "العربية",
+    "tag": "ar",
+    "locale": "ar_AR",
+    "dir": "rtl",
+    "path": "/ar/"
+  },
+  "fr": {
+    "name": "Français",
+    "tag": "fr",
+    "locale": "fr_FR",
+    "dir": "ltr",
+    "path": "/fr/"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "tag": "bn",
+    "locale": "bn_BD",
+    "dir": "ltr",
+    "path": "/bn/",
+    "font": "Noto+Sans+Bengali:wght@400;500;600;700",
+    "family": "Noto Sans Bengali"
+  },
+  "pt": {
+    "name": "Português",
+    "tag": "pt-BR",
+    "locale": "pt_BR",
+    "dir": "ltr",
+    "path": "/pt/"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "tag": "id",
+    "locale": "id_ID",
+    "dir": "ltr",
+    "path": "/id/"
+  },
+  "ur": {
+    "name": "اردو",
+    "tag": "ur",
+    "locale": "ur_PK",
+    "dir": "rtl",
+    "path": "/ur/",
+    "font": "Noto+Nastaliq+Urdu:wght@400;500;600;700",
+    "family": "Noto Nastaliq Urdu"
+  },
+  "ru": {
+    "name": "Русский",
+    "tag": "ru",
+    "locale": "ru_RU",
+    "dir": "ltr",
+    "path": "/ru/"
+  }
+}

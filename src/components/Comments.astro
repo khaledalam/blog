@@ -1,16 +1,10 @@
 ---
 import { COUNTER_URL, TURNSTILE_SITEKEY } from '../config';
+import { ui } from '../lib/ui.mjs';
 
 interface Props { title: string; slug: string; lang?: string; }
 const { slug, lang = 'en' } = Astro.props;
-const AR = lang === 'ar';
-const T = AR
-  ? { title: 'التعليقات', empty: 'لا توجد تعليقات بعد. كن أول من يعلّق.', name: 'الاسم', comment: 'التعليق', post: 'أرسل التعليق',
-      reviewed: 'تُراجَع التعليقات قبل نشرها.', fill: 'يرجى كتابة اسمك وتعليقك.', sending: 'جارٍ الإرسال…',
-      thanks: 'شكراً، تعليقك بانتظار المراجعة.', wrong: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.', offline: 'تعذّر الوصول إلى الخادم. يرجى المحاولة مرة أخرى.', locale: 'ar-u-nu-latn' }
-  : { title: 'Comments', empty: 'No comments yet — be the first.', name: 'Name', comment: 'Comment', post: 'Post comment',
-      reviewed: 'Comments are reviewed before they appear.', fill: 'Please fill in your name and a comment.', sending: 'Sending…',
-      thanks: 'Thanks — your comment is awaiting review.', wrong: 'Something went wrong. Please try again.', offline: 'Could not reach the server. Please try again.', locale: undefined };
+const T = ui(lang).comments;
 
 // Self-hosted comments: Cloudflare Worker + D1, no GitHub account needed.
 // Every submission is held for approval, so nothing appears publicly until it

@@ -56,6 +56,11 @@ body {
 }
 /* Arabic posts: Montserrat has no Arabic glyphs, and Arabic must never be letter-spaced. */
 [lang='ar'] { letter-spacing: 0; font-family: 'Segoe UI', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', sans-serif; }
+/* Hindi, Bengali and Urdu: a webfont loaded only on those pages (Base.astro), next to Montserrat for Latin names. */
+[lang='hi'] { letter-spacing: 0; font-family: 'Montserrat', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', sans-serif; }
+[lang='bn'] { letter-spacing: 0; font-family: 'Montserrat', 'Noto Sans Bengali', 'Kohinoor Bangla', 'Nirmala UI', sans-serif; }
+[lang='ur'] { letter-spacing: 0; font-family: 'Montserrat', 'Noto Nastaliq Urdu', 'Geeza Pro', Tahoma, sans-serif; line-height: 2.1; }
+[lang='zh-Hans'] { letter-spacing: 0; font-family: 'Montserrat', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -336,11 +341,24 @@ article h1 { font-size: clamp(1.7rem, 5vw, 2.35rem); font-weight: 600; line-heig
 
 /* Language switch (index heading and post breadcrumb) and the note on translated posts. */
 .index-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.lang-switch { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 14px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; letter-spacing: 0; }
-.lang-switch:hover { color: var(--heading); text-decoration: none; }
-.lang-switch[lang='ar'] { font-family: 'Segoe UI', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', sans-serif; }
-.crumbs .lang-switch { margin-inline-start: auto; }
+.lang-menu { position: relative; z-index: 5; margin-inline-start: auto; font-size: 13px; font-weight: 500; line-height: 1.5; letter-spacing: 0; }
+.lang-menu summary { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 15px; background: var(--bg); color: var(--muted); cursor: pointer; list-style: none; white-space: nowrap; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.lang-menu summary:hover, .lang-menu[open] summary { color: var(--heading); }
+.lang-menu ul { position: absolute; top: 36px; inset-inline-end: 0; margin: 0; padding: 6px; min-width: 170px; max-height: 70vh; overflow-y: auto; list-style: none; background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
+.lang-menu li { margin: 0; padding: 0; }
+.lang-menu li a { display: block; padding: 6px 12px; border-radius: 8px; color: var(--heading); line-height: 1.6; text-align: start; }
+.lang-menu li a:hover { background: var(--rule); text-decoration: none; }
+.lang-menu li a[aria-current] { color: var(--accent); font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .translation-note { margin: 0 0 18px; padding: 10px 14px; border-inline-start: 3px solid var(--rule); font-size: 14px; color: var(--muted); }
 
 /* Long unbroken names in titles (e.g. ReflectionConstant::inNamespace()) must wrap, not push the page sideways on phones. */
 article h1, .post-body h2, .post-body h3, .related h3, .project h2 { overflow-wrap: anywhere; }
+
+/* Nastaliq letters stack diagonally and need taller lines than any other script here. */
+[lang='ur'] h1, [lang='ur'] h2, [lang='ur'] h3 { line-height: 2; letter-spacing: 0; }
+[lang='ur'] .post-body, [lang='ur'] .post-body p, [lang='ur'] .post-body li, [lang='ur'] .tldr, [lang='ur'] .bio { line-height: 2.2; }
+[lang='ur'] pre, [lang='ur'] code { line-height: 1.6; }
+[lang='hi'] h1, [lang='bn'] h1, [lang='hi'] h2, [lang='bn'] h2, [lang='zh-Hans'] h1, [lang='zh-Hans'] h2 { letter-spacing: 0; line-height: 1.45; }

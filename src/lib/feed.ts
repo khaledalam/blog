@@ -2,12 +2,12 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE } from '../config';
 import { allPosts } from './posts.mjs';
-import { ui } from './ui.mjs';
+import { ui, LANGS } from './ui.mjs';
 
-// RSS for one language: /feed.xml (English originals, as before) and /ar/feed.xml (Arabic).
+// RSS for one language: /feed.xml (English) and /<lang>/feed.xml.
 // Description-only on purpose: full-text items get scraped and republished,
 // which competes with the canonical post in search results.
-export function feed(context: APIContext, lang: 'en' | 'ar') {
+export function feed(context: APIContext, lang: string) {
   const site = context.site?.href ?? `${SITE.url}/`;
   const t = ui(lang);
   const posts = allPosts.filter((p) => p.lang === lang)
@@ -28,7 +28,7 @@ export function feed(context: APIContext, lang: 'en' | 'ar') {
       author: t.author,
     })),
     customData: [
-      `<language>${lang}</language>`,
+      `<language>${LANGS[lang].tag}</language>`,
       `<lastBuildDate>${new Date(newest).toUTCString()}</lastBuildDate>`,
       `<atom:link href="${new URL(t.feed.slice(1), site).href}" rel="self" type="application/rss+xml" />`,
     ].join(''),

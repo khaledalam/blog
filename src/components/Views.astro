@@ -1,20 +1,22 @@
 ---
 import { COUNTER_URL } from '../config';
+import { ui } from '../lib/ui.mjs';
 interface Props { slug: string; seed?: number; lang?: string; }
 const { slug, seed = 0, lang = 'en' } = Astro.props;
-const word = lang === 'ar' ? ' مشاهدة' : ' views';
+const t = ui(lang);
+const template = t.views('{n}');
 // With no live counter and no seeded count there is nothing truthful to show,
 // so render nothing rather than a misleading "0 views" / "— views".
 const show = COUNTER_URL || seed > 0;
 ---
 {show && (
   <span class="views" data-slug={slug} data-seed={seed}>
-    {seed ? seed.toLocaleString('en-US') : '—'}{word}
+    {seed ? t.views(seed.toLocaleString('en-US')) : t.noViews}
   </span>
 )}
 
 {COUNTER_URL && (
-  <script is:inline define:vars={{ COUNTER_URL, slug, seed, word }}>
+  <script is:inline define:vars={{ COUNTER_URL, slug, seed, template }}>
     (async () => {
       const el = document.currentScript.previousElementSibling;
       // A visit counts once per post per 10 minutes, per browser. Reloading
@@ -34,7 +36,7 @@ const show = COUNTER_URL || seed > 0;
         const r = await fetch(`${COUNTER_URL}${path}`, { method: counted ? 'GET' : 'POST' });
         if (r.ok) {
           const { views } = await r.json();
-          if (typeof views === 'number') el.textContent = `${views.toLocaleString('en-US')}${word}`;
+          if (typeof views === 'number') el.textContent = template.replace('{n}', views.toLocaleString('en-US'));
           if (!counted) {
             try { localStorage.setItem(key, String(Date.now())); } catch (_) {}
           }

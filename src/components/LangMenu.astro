@@ -1,0 +1,25 @@
+---
+// Language menu: the versions of this page that exist, in the order of languages.json.
+import { LANGS } from '../lib/ui.mjs';
+interface Props { lang: string; alternates: { lang: string; path: string }[] }
+const { lang, alternates } = Astro.props;
+---
+{alternates.length > 1 && (
+  <details class="lang-menu">
+    <summary><span class="sr-only" lang="en" dir="ltr">Language: </span><span lang={LANGS[lang].tag}>{LANGS[lang].name}</span></summary>
+    <ul>
+      {alternates.map((a) => (
+        <li><a href={a.path} hreflang={a.lang} lang={LANGS[a.lang].tag} dir={LANGS[a.lang].dir} aria-current={a.lang === lang ? 'page' : undefined}>{LANGS[a.lang].name}</a></li>
+      ))}
+    </ul>
+  </details>
+)}
+<script is:inline>
+  // Close the menu on Escape or a click elsewhere.
+  (() => {
+    const d = document.querySelector('.lang-menu');
+    if (!d) return;
+    document.addEventListener('click', (e) => { if (!d.contains(e.target)) d.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+  })();
+</script>

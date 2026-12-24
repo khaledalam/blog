@@ -1,21 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE, PERSON, COUNTER_URL } from '../config';
-import { allPosts, url } from '../lib/posts.mjs';
-import { ui, fmtDate } from '../lib/ui.mjs';
+import LangMenu from './LangMenu.astro';
+import { allPosts, postLangs, url } from '../lib/posts.mjs';
+import { ui, fmtDate, LANGS } from '../lib/ui.mjs';
 
-// The post list, shared by / (English) and /ar/ (Arabic).
-// English: every original post, as before (the two Arabic originals included).
-// Arabic: the Arabic translations plus the Arabic originals, newest first.
+// The post list, shared by / (English) and /<lang>/: every post that exists in the language, newest first.
 interface Props { lang?: string }
 const { lang = 'en' } = Astro.props;
 const t = ui(lang);
-const AR = lang === 'ar';
 const posts = allPosts.filter(p => p.lang === lang)
   .slice()
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 const home = url(SITE.url, t.home);
-const twinHome = AR ? '/' : '/ar/';
+const alternates = postLangs.map((l: string) => ({ lang: l, path: LANGS[l].path }));
 
 import { webp } from '../lib/images';
 
@@ -75,11 +73,11 @@ const jsonLd = [
   },
 ];
 ---
-<Base title={t.homeTitle} description={t.description} jsonLd={jsonLd} home lang={lang} dir={AR ? 'rtl' : 'ltr'}
-  canonical={home} alternates={[{ lang: 'en', path: '/' }, { lang: 'ar', path: '/ar/' }]}>
+<Base title={t.homeTitle} description={t.description} jsonLd={jsonLd} home lang={lang}
+  canonical={home} alternates={alternates}>
   <div class="index-head">
     <h1 class="page-title">{t.blog}</h1>
-    <a class="lang-switch" href={twinHome} hreflang={AR ? 'en' : 'ar'} lang={AR ? 'en' : 'ar'}>{AR ? 'English' : 'العربية'}</a>
+    <LangMenu lang={lang} alternates={alternates} />
   </div>
   <p class="bio">{t.bio(items.length)}</p>
   <ul class="topics" aria-label={t.filter}>
@@ -97,7 +95,7 @@ const jsonLd = [
                   loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
               </a>
             : <a class="media tile" href={p.path} tabindex="-1" aria-hidden="true"><small>{t.siteTitle}</small><b>{p.label}</b></a>}
-          <div lang={p.lang} dir={p.dir}>
+          <div lang={LANGS[p.lang].tag} dir={p.dir}>
             <h2><a href={p.path}>{p.title}</a></h2>
             <p class="venue">
               <span class="label" dir="ltr">{p.label}</span>
@@ -108,7 +106,7 @@ const jsonLd = [
               )}
             </p>
             <p class="tldr"><span class="tag">TLDR</span>{p.description}</p>
-            <div class="links"><a class="primary" href={p.path}>{p.lang === 'ar' ? 'اقرأ' : 'Read'}</a></div>
+            <div class="links"><a class="primary" href={p.path}>{t.read}</a></div>
           </div>
         </article>
       </li>
@@ -126,7 +124,7 @@ const jsonLd = [
     });
   </script>
   {COUNTER_URL && (
-    <script is:inline define:vars={{ COUNTER_URL, WORD: AR ? ' مشاهدة' : ' views' }}>
+    <script is:inline define:vars={{ COUNTER_URL, VIEWS: t.views('{n}') }}>
       // One batch read fills every card. Read-only: the index never increments,
       // only the post page does.
       (async () => {
@@ -139,7 +137,7 @@ const jsonLd = [
           const { views } = await r.json();
           for (const el of els) {
             const n = views?.[el.dataset.slug];
-            if (typeof n === 'number') el.textContent = `${n.toLocaleString('en-US')}${WORD}`;
+            if (typeof n === 'number') el.textContent = VIEWS.replace('{n}', n.toLocaleString('en-US'));
           }
         } catch (_) { /* leave the static seed values in place */ }
       })();
