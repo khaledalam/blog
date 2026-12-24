@@ -30,6 +30,10 @@ export const PERSON = {
     'https://linkedin.com/in/khaledalam',
     'https://twitter.com/KhaledAlamXYZ',
     'https://www.youtube.com/NinjoCoding',
+    'https://www.youtube.com/@KhaledAlamSpace',
+    'https://www.instagram.com/khaledalamspace/',
+    'https://www.tiktok.com/@khaledalamspace',
+    'https://www.facebook.com/khaledalamspace',
     'https://blog.khaledalam.net',
   ],
 };
