@@ -20,7 +20,7 @@ places. Every property below must agree, byte for byte:
 | Name | `Khaled Alam` |
 | Name (ar) | `خالد علام` |
 | Job title | `Software Specialist` |
-| Photo | `https://khaledalam.net/DP_Khaled.jpg` |
+| Photo | `https://khaledalam.net/Khaled_Alam_tea.jpg` |
 | Home | `https://khaledalam.net` |
 | Entity `@id` | `https://khaledalam.net/#person` |
 
@@ -54,7 +54,7 @@ Source of truth for this site: the `@graph` block in `index.html`.
    saying "Software Engineer · Ex-CTO & Founder" actively splits the entity.
 3. **X and YouTube** — same name string, same photo, link to khaledalam.net.
 4. **Use the same photo everywhere.** Different photos per profile weakens
-   matching; `DP_Khaled.jpg` should be it.
+   matching; `Khaled_Alam_tea.jpg` should be it.
 
 ## Wikidata draft
 
