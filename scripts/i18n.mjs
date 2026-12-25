@@ -11,6 +11,7 @@
 // and every segment, in the order `compact` prints them. A line "=" keeps the original text
 // (for seoTitle: use the title). <a1> is the segment's first tag that has attributes, <c1> its first <code> span;
 // they are filled in from the original, so links and code cannot change in translation.
+// A line "~old→new¦old→new" keeps the original text with only those words replaced.
 //
 // A translation file: { of, lang, slug?, title, seoTitle?, description, heroAlt?, tags?, segments: [...], source }
 
@@ -62,6 +63,15 @@ function expand(line, original, alt) {
   return alt ? out.replace(/"/g, '&quot;') : out;
 }
 
+// "~preprint→preimpresión¦Link→Enlace": the original line with only these words replaced (reference lists).
+function swap(row, original) {
+  return row.slice(1).split('¦').reduce((out, pair) => {
+    const [from, to] = pair.split('→');
+    if (!out.includes(from)) throw new Error(`"${from}" not in: ${original.slice(0, 100)}`);
+    return out.replace(from, () => to);
+  }, original);
+}
+
 if (cmd === 'compact') {
   const p = byId.get(a);
   const { segs, left } = extract(p.html);
@@ -75,7 +85,7 @@ if (cmd === 'compact') {
     const { segs, alts } = extract(p.html);
     if (rows.length !== segs.length + 4) { console.log(`${lang} ${id}: ${rows.length} lines, expected ${segs.length + 4}`); process.exitCode = 1; continue; }
     const keep = [];
-    const segments = rows.slice(4).map((r, i) => (r === '=' ? (keep.push(i), segs[i]) : expand(r, segs[i], alts.has(i))));
+    const segments = rows.slice(4).map((r, i) => (r === '=' || (r === segs[i] && r.length < 20) ? (keep.push(i), segs[i]) : r[0] === '~' ? swap(r, segs[i]) : expand(r, segs[i], alts.has(i))));
     const t = { of: p.id, lang, title: rows[0], ...(rows[1] === '=' ? {} : { seoTitle: rows[1] }), description: rows[2], ...(rows[3] === '=' ? {} : { heroAlt: rows[3] }), ...(keep.length ? { keep } : {}), segments, source: hashOf(segs) };
     mkdirSync(`src/data/i18n/${lang}`, { recursive: true });
     writeFileSync(file(lang, id), JSON.stringify(t, null, 1) + '\n');

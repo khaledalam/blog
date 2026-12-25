@@ -362,3 +362,5 @@ article h1, .post-body h2, .post-body h3, .related h3, .project h2 { overflow-wr
 [lang='ur'] .post-body, [lang='ur'] .post-body p, [lang='ur'] .post-body li, [lang='ur'] .tldr, [lang='ur'] .bio { line-height: 2.2; }
 [lang='ur'] pre, [lang='ur'] code { line-height: 1.6; }
 [lang='hi'] h1, [lang='bn'] h1, [lang='hi'] h2, [lang='bn'] h2, [lang='zh-Hans'] h1, [lang='zh-Hans'] h2 { letter-spacing: 0; line-height: 1.45; }
+/* No italics in Chinese or Nastaliq: a slanted copy of the font is hard to read. */
+[lang='zh-Hans'] em, [lang='ur'] em, [lang='zh-Hans'] i, [lang='ur'] i { font-style: normal; }
