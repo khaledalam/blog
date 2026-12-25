@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, PERSON, GA_ID, TAWK_PROPERTY, TAWK_WIDGET } from '../config';
+import { SITE, PERSON, GA_ID, TAWK_PROPERTY, TAWK_WIDGET, SINCE } from '../config';
 import Sidebar from '../components/Sidebar.astro';
 import { ui, LANGS } from '../lib/ui.mjs';
 
@@ -148,28 +148,32 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
     )}
   </head>
   <body class:list={{ home }}>
-    <button class="theme-toggle" type="button" aria-label={t.toggleTheme} onclick="toggleTheme()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
-    </button>
-    <!-- Compact bar for phones on post pages; the sidebar takes over on wider screens. -->
+    <!-- The bar on every page: the name and "Home" lead to khaledalam.net, "Blog" to the post list. -->
     <header class="site-header">
-      <a class="brand" href={t.home}>
-        <img src="/avatar.webp" alt="" width="30" height="30" />
-        <span>{t.author}</span>
-      </a>
-      <nav aria-label={t.site}>
-        <a href={t.aboutUrl} rel="author">{t.about}</a>
-        <a href={t.home} aria-current={Astro.url.pathname === t.home ? 'page' : undefined}>{t.blog}</a>
-      </nav>
+      <div class="bar">
+        <a class="brand" href={t.aboutUrl} rel="author">
+          <img src="/avatar.webp?v=3" alt="" width="34" height="34" />
+          <span>{t.author}</span>
+        </a>
+        <nav aria-label={t.site}>
+          <a href={t.aboutUrl}>{t.homeLink}</a>
+          <a href={t.home} class:list={{ active: !noindex }} aria-current={Astro.url.pathname === t.home ? 'page' : undefined}>{t.blog}</a>
+          <a href={t.cvUrl}>{t.cv}</a>
+        </nav>
+        <button class="theme-toggle" type="button" aria-label={t.toggleTheme} onclick="toggleTheme()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+        </button>
+      </div>
     </header>
     <div class="page">
       <Sidebar home={home} lang={lang} />
       <main>
         <slot />
         <footer class="site-footer">
-          <span>© {new Date().getFullYear()} {t.author}</span>
+          <span dir="ltr">© {SINCE}–{new Date().getFullYear()} <bdi>{t.author}</bdi></span>
           <nav aria-label={t.elsewhere}>
-            <a href={t.aboutUrl} rel="author">{t.about}</a>
+            <a href={t.aboutUrl} rel="author">{t.homeLink}</a>
+            <a href={t.home}>{t.blog}</a>
             <a href="https://github.com/khaledalam" rel="me noopener" target="_blank">GitHub</a>
             <a href="https://linkedin.com/in/khaledalam" rel="me noopener" target="_blank">LinkedIn</a>
             <a href={t.feed}>RSS</a>

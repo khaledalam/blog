@@ -4,7 +4,6 @@ import { ui } from '../lib/ui.mjs';
 interface Props { home?: boolean; lang?: string }
 const { home = false, lang = 'en' } = Astro.props;
 const t = ui(lang);
-const path = Astro.url.pathname;
 ---
 <aside class:list={['side', { 'side-home': home }]}>
   <a href={t.aboutUrl} rel="author" class="photo-link"><img class="photo" src="/Khaled_Alam_tea.webp?v=2" alt={t.author} width="280" height="280" fetchpriority={home ? 'high' : undefined} /></a>
@@ -23,9 +22,4 @@ const path = Astro.url.pathname;
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 15.5h7M9 19h4"/></svg><span><a href={t.cvUrl}>{t.cv}</a></span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg><a href="https://khaledalam.net" rel="author">khaledalam.net</a></li>
         </ul>
-  <nav class="side-nav" aria-label="Site">
-    <a href={t.aboutUrl} rel="author">{t.about}</a>
-    <a href={t.home} aria-current={path === t.home ? 'page' : undefined}>{t.blog}</a>
-    <a href={t.feed}>RSS</a>
-  </nav>
 </aside>

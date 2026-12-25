@@ -62,3 +62,6 @@ export const COUNTER_URL = 'https://views.khaledalam.net';
 // The sitekey is public by design; the matching secret is the Worker secret
 // TURNSTILE_SECRET and is never in this repo.
 export const TURNSTILE_SITEKEY = '0x4AAAAAAEPjUuiZjC0s1BzH';
+
+// First year of khaledalam.net, for the footer. Same range as the homepage footer.
+export const SINCE = 2014;

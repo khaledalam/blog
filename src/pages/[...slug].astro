@@ -97,8 +97,9 @@ const jsonLd = [
     '@type': 'BreadcrumbList',
     '@id': `${canonical}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: t.blog, item: url(SITE.url, t.home) },
-      { '@type': 'ListItem', position: 2, name: post.title, item: canonical },
+      { '@type': 'ListItem', position: 1, name: t.homeLink, item: t.aboutUrl },
+      { '@type': 'ListItem', position: 2, name: t.blog, item: url(SITE.url, t.home) },
+      { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
     ],
   },
 ];
@@ -124,12 +125,12 @@ const jsonLd = [
 >
   <article lang={L.tag} dir={post.dir}>
     <nav class="crumbs" aria-label={t.crumbs}>
-      <a href={t.home}>{t.blog}</a><span aria-hidden="true">/</span><span class="label">{label}</span>
+      <a href={t.aboutUrl}>{t.homeLink}</a><span aria-hidden="true">/</span><a href={t.home}>{t.blog}</a><span aria-hidden="true">/</span><span class="label">{label}</span>
       <LangMenu lang={post.lang} alternates={post.alternates} />
     </nav>
     <h1>{post.title}</h1>
     <div class="byline">
-      <img src="/avatar.webp" alt="" width="38" height="38" />
+      <img src="/avatar.webp?v=3" alt="" width="48" height="48" />
       <div>
         <div class="who"><a href={t.aboutUrl} rel="author">{t.author}</a></div>
         <div class="meta">
@@ -173,12 +174,13 @@ const jsonLd = [
       </div>
     )}
     <aside class="author-box">
-      <img src="/avatar.webp" alt={t.author} width="56" height="56" loading="lazy" />
+      <a class="portrait" href={t.aboutUrl} rel="author"><img src="/portrait.webp" alt={t.author} width="148" height="148" loading="lazy" /></a>
       <div>
-        <p class="name">{t.author}</p>
+        <p class="name"><a href={t.aboutUrl} rel="author">{t.author}</a></p>
+        <p class="role">{t.role}</p>
         <p>{t.authorBio}</p>
         <div class="links">
-          <a href={t.aboutUrl} rel="author">{t.aboutMe}</a>
+          <a class="primary" href={t.aboutUrl} rel="author">{t.aboutMe}</a>
           <a href="https://github.com/khaledalam" rel="me noopener" target="_blank">GitHub</a>
           <a href="https://linkedin.com/in/khaledalam" rel="me noopener" target="_blank">LinkedIn</a>
         </div>

@@ -10,6 +10,7 @@ export const LANGS = json('languages.json');
 const UI = {
   en: {
     home: '/',
+    homeLink: 'Home',
     blog: 'Blog',
     about: 'About',
     aboutUrl: 'https://khaledalam.net',
@@ -49,6 +50,7 @@ const UI = {
   },
   ar: {
     home: '/ar/',
+    homeLink: 'الرئيسية',
     blog: 'المدونة',
     about: 'نبذة عني',
     aboutUrl: 'https://khaledalam.net/ar/',
