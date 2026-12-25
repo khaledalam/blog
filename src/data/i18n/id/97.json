@@ -1,0 +1,24 @@
+{
+ "of": 97,
+ "lang": "id",
+ "title": "Merilis Produk Perangkat Keras Pertama Saya | Sensor LED Inframerah",
+ "seoTitle": "Sensor LED Inframerah: Produk Perangkat Keras Pertama",
+ "description": "Saya membuat sensor LED inframerah murah yang mendeteksi sinyal remote apa pun dari jarak lebih dari 5 meter. Begini cara kerja rangkaian 3x3 cm ini.",
+ "heroAlt": "Merilis produk perangkat keras pertama saya | Sensor LED inframerah",
+ "segments": [
+  "<strong>Sensor LED inframerah ini adalah rangkaian kecil buatan tangan yang mendeteksi cahaya inframerah dari remote, agar Anda bisa memeriksa apakah tombolnya masih berfungsi.</strong> Ini produk perangkat keras pertama yang saya rilis, dibuat dengan anggaran kecil dan komponen sesedikit mungkin.",
+  "Saya memutuskan membuat dengan tangan sebuah rangkaian kecil yang membantu mendeteksi dioda pemancar cahaya inframerah (IR LED), dengan anggaran kecil dan komponen seminimal mungkin.",
+  "Apa yang dilakukan sensor LED inframerah",
+  "Berfungsi dengan semua jenis remote di dunia",
+  "Membantu mengetahui apakah tombol remote berfungsi baik atau tidak",
+  "Spesifikasi",
+  "Jangkauan sensornya lebih dari 5 meter",
+  "Ukuran produknya 3 cm x 3 cm x 2 cm, jadi bisa ditaruh di mana saja",
+  "Isi kotak",
+  "Gratis baterai Panasonic CR2032",
+  "Gratis karet ujung ganda",
+  "Lihat cara kerjanya",
+  "Untuk karya perangkat keras saya yang lain, lihat <a href=\"/hardware-microcontroller-automation/\">proyek mikrokontroler mungil yang menghemat lebih dari 60 jam per minggu</a>."
+ ],
+ "source": "de952fd574a3f0c6"
+}

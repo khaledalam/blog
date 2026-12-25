@@ -1,0 +1,30 @@
+{
+ "of": 48,
+ "lang": "zh",
+ "title": "LinkNexa：只需一次点击，粘贴你常用的表单内容",
+ "seoTitle": "LinkNexa：一键粘贴常用表单内容",
+ "description": "LinkNexa 是一款 Chrome 扩展，把你常用的表单内容存进文件夹，一次点击即可粘贴到任意输入框，节省填表时间。",
+ "heroAlt": "LinkNexa：只需一次点击，粘贴你常用的表单内容",
+ "keep": [
+  13
+ ],
+ "segments": [
+  "<em>更新（2026 年 12 月）：LinkNexa 已不在 Chrome 应用商店上架，其网站和演示视频也已下线。项目页面仍在 <a href=\"https://github.com/khaledalam/LinkNexa\">GitHub</a> 上。</em>",
+  "LinkNexa：&nbsp;最高效、实用又有趣的工具之一现已推出！",
+  "这是一款一键粘贴的谷歌 Chrome 扩展，可以把你的文本整理保存到有条理的菜单和子菜单（文件夹与内容）中，然后一键快速粘贴到任何地方的任意输入框，让你随时记起并恢复表单内容。",
+  "演示：用 LinkNexa 填写 Stack Overflow 设置页的表单",
+  "LinkNexa 能做什么",
+  "不必反复输入相同的表单内容，省时又省力。",
+  "把表单内容整理保存到有条理的菜单和子菜单中，一键粘贴。",
+  "你可以保存社交媒体主页、常用关键词、前缀文本、后缀文本、输入内容、文档链接、密码、客户链接等。",
+  "为什么不直接用电子表格？",
+  "与其使用电子表格、从浏览器历史记录里复制网址，或采用其他手动方式，不如把链接和文本保存到条理清晰的菜单和子菜单仪表盘中，随时随地通过右键菜单一键使用，省下大量时间和精力。",
+  "借助浏览器扩展，记住表单内容，并随时一键恢复。",
+  "演示：用 LinkNexa 保存给 ChatGPT 的问题",
+  "在哪里找到 LinkNexa",
+  "GitHub: <a href=\"https://github.com/khaledalam/LinkNexa\">github.com/khaledalam/LinkNexa</a>",
+  "LinkNexa 把保存的内容粘贴到 Stack Overflow 设置页",
+  "用 LinkNexa 保存并粘贴常用的 ChatGPT 提示词"
+ ],
+ "source": "fe6fa62f93d423ec"
+}

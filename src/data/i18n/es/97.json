@@ -1,0 +1,24 @@
+{
+ "of": 97,
+ "lang": "es",
+ "title": "Lancé mi primer producto de hardware | Sensor LED infrarrojo",
+ "seoTitle": "Sensor LED infrarrojo: mi primer hardware hecho a mano",
+ "description": "Creé un sensor LED infrarrojo económico que detecta la señal de cualquier mando a distancia a más de 5 metros. Así funciona el circuito de 3x3 cm.",
+ "heroAlt": "Lancé mi primer producto de hardware | Sensor LED infrarrojo",
+ "segments": [
+  "<strong>Este sensor LED infrarrojo es un pequeño circuito hecho a mano que detecta la luz infrarroja de un mando a distancia, para comprobar si sus botones siguen funcionando.</strong> Fue mi primer producto de hardware publicado, hecho con poco presupuesto y el mínimo de componentes.",
+  "Decidí construir a mano un pequeño circuito que ayuda a detectar diodos emisores de luz infrarroja (IR LED), con poco presupuesto y los mínimos componentes posibles.",
+  "Qué hace el sensor LED infrarrojo",
+  "Funciona con cualquier tipo de mando a distancia del mundo",
+  "Ayuda a descubrir si los botones del mando funcionan bien o no",
+  "Especificaciones",
+  "El alcance del sensor supera los 5 metros",
+  "El producto mide 3 cm x 3 cm x 2 cm, así que cabe en cualquier parte",
+  "Incluido en la caja",
+  "Pila Panasonic CR2032 gratis",
+  "Goma de doble punta gratis",
+  "Míralo en acción",
+  "Si quieres ver otro montaje mío, lee sobre <a href=\"/hardware-microcontroller-automation/\">el pequeño proyecto con microcontrolador que me ahorró más de 60 horas por semana</a>."
+ ],
+ "source": "de952fd574a3f0c6"
+}

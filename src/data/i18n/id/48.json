@@ -1,0 +1,30 @@
+{
+ "of": 48,
+ "lang": "id",
+ "title": "LinkNexa: Tempelkan Isian Formulir yang Sering Dipakai dengan 1 Klik",
+ "seoTitle": "LinkNexa: Tempel Isian Formulir dalam 1 Klik",
+ "description": "LinkNexa adalah ekstensi Chrome yang menyimpan isian formulir Anda dalam folder dan menempelkannya ke kolom mana pun dengan satu klik. Hemat waktu.",
+ "heroAlt": "LinkNexa: tempelkan isian formulir yang sering dipakai dengan 1 klik",
+ "keep": [
+  13
+ ],
+ "segments": [
+  "<em>Pembaruan, Desember 2026: LinkNexa tidak lagi tersedia di Chrome Web Store, dan situs serta video demonya sudah tidak daring. Halaman proyeknya masih ada di <a href=\"https://github.com/khaledalam/LinkNexa\">GitHub</a>.</em>",
+  "LinkNexa:&nbsp;salah satu alat paling produktif, berguna, dan menarik sudah hadir!",
+  "Ini ekstensi Google Chrome untuk menempel dengan 1 klik. Anda bisa menata dan menyimpan teks dalam struktur menu dan submenu (folder dan nilai), lalu menempelkannya dengan cepat ke kolom APA PUN, di mana pun, sehingga isi formulir bisa diingat dan dipulihkan kapan saja.",
+  "Demo LinkNexa mengisi formulir di halaman pengaturan Stack Overflow",
+  "Apa yang dilakukan LinkNexa",
+  "Sangat praktis untuk menghemat waktu dan tenaga saat mengisi formulir dengan isi yang sama.",
+  "Tata dan simpan isian formulir dalam menu dan submenu yang rapi, lalu tempelkan dengan satu klik.",
+  "Anda bisa menyimpan profil media sosial, kata kunci yang sering dipakai, awalan, akhiran, teks, tautan dokumen, kata sandi, tautan klien, dan lainnya.",
+  "Mengapa tidak pakai spreadsheet saja?",
+  "Daripada memakai spreadsheet, menyalin URL dari riwayat browser, atau cara manual lain, kini Anda bisa menghemat banyak waktu dengan menyimpan tautan dan teks di dasbor dengan menu dan submenu yang tertata, lalu memakainya kapan pun dan di mana pun dengan satu klik lewat menu klik kanan.",
+  "Ingat isi formulir dan pulihkan kapan saja dengan satu klik memakai ekstensi browser.",
+  "Demo LinkNexa menyimpan pertanyaan untuk ChatGPT",
+  "Di mana menemukan LinkNexa",
+  "GitHub: <a href=\"https://github.com/khaledalam/LinkNexa\">github.com/khaledalam/LinkNexa</a>",
+  "LinkNexa menempelkan isian tersimpan ke halaman pengaturan Stack Overflow",
+  "LinkNexa dipakai untuk menyimpan dan menempelkan prompt ChatGPT yang sering dipakai"
+ ],
+ "source": "fe6fa62f93d423ec"
+}

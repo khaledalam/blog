@@ -1,0 +1,24 @@
+{
+ "of": 97,
+ "lang": "fr",
+ "title": "J’ai sorti mon premier produit matériel | Capteur LED infrarouge",
+ "seoTitle": "Capteur LED infrarouge : mon premier produit fait main",
+ "description": "J’ai fabriqué un capteur LED infrarouge à petit budget qui détecte n’importe quelle télécommande à plus de 5 mètres. Voici comment marche ce circuit de 3x3 cm.",
+ "heroAlt": "J’ai sorti mon premier produit matériel | Capteur LED infrarouge",
+ "segments": [
+  "<strong>Ce capteur LED infrarouge est un petit circuit fait main qui détecte la lumière infrarouge d’une télécommande, pour vérifier si ses boutons fonctionnent encore.</strong> C’était mon premier produit matériel, réalisé avec un petit budget et le moins de composants possible.",
+  "J’ai décidé de fabriquer à la main un petit circuit qui aide à détecter les diodes électroluminescentes infrarouges (IR LED), avec un petit budget et un minimum de composants.",
+  "Ce que fait le capteur LED infrarouge",
+  "Il fonctionne avec tous les types de télécommandes du monde",
+  "Il aide à savoir si les boutons de la télécommande fonctionnent ou non",
+  "Caractéristiques",
+  "La portée du capteur dépasse 5 mètres",
+  "Le produit mesure 3 cm x 3 cm x 2 cm : il se place n’importe où",
+  "Dans la boîte",
+  "Pile Panasonic CR2032 offerte",
+  "Embout double en caoutchouc offert",
+  "Le voir en action",
+  "Pour une autre de mes réalisations, voyez <a href=\"/hardware-microcontroller-automation/\">le petit projet à microcontrôleur qui m’a fait gagner plus de 60 heures par semaine</a>."
+ ],
+ "source": "de952fd574a3f0c6"
+}

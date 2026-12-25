@@ -1,0 +1,30 @@
+{
+ "of": 48,
+ "lang": "es",
+ "title": "LinkNexa: pega con un solo clic lo que más escribes en los formularios",
+ "seoTitle": "LinkNexa: rellena formularios frecuentes en 1 clic",
+ "description": "LinkNexa es una extensión de Chrome que guarda en carpetas lo que más escribes en formularios y lo pega en cualquier campo con un clic. Ahorra tiempo.",
+ "heroAlt": "LinkNexa: pega con un solo clic lo que más escribes en los formularios",
+ "keep": [
+  13
+ ],
+ "segments": [
+  "<em>Actualización, diciembre de 2026: LinkNexa ya no está en la Chrome Web Store, y su web y su vídeo de demostración no están en línea. La página del proyecto sigue en <a href=\"https://github.com/khaledalam/LinkNexa\">GitHub</a>.</em>",
+  "LinkNexa:&nbsp;¡ya está aquí una de las herramientas más productivas, útiles e interesantes!",
+  "Es una extensión de Google Chrome para pegar con un clic. Organiza y guarda tus textos en una estructura de menús y submenús (carpetas y valores) y pégalos rápidamente en CUALQUIER campo y en cualquier lugar, para recordar el contenido de los formularios y recuperarlo cuando quieras.",
+  "Demostración: LinkNexa rellena el formulario de ajustes de Stack Overflow",
+  "Qué hace LinkNexa",
+  "Es muy cómodo para ahorrar tiempo y esfuerzo al escribir siempre lo mismo en los formularios.",
+  "Organiza y guarda tus textos en menús y submenús ordenados y pégalos con un clic.",
+  "Puedes guardar tus perfiles sociales, palabras clave frecuentes, prefijos, sufijos, textos, enlaces a documentos, contraseñas, enlaces de clientes, etc.",
+  "¿Por qué no usar una hoja de cálculo?",
+  "En vez de usar hojas de cálculo, copiar URL del historial del navegador u otros métodos manuales, ahora puedes ahorrar mucho tiempo y esfuerzo guardando tus enlaces y textos en un panel bien organizado de menús y submenús, y usarlos cuando y donde quieras con un clic desde el menú contextual del botón derecho.",
+  "Recuerda el contenido de los formularios y recupéralo en cualquier momento con un clic gracias a la extensión del navegador.",
+  "Demostración: LinkNexa guarda preguntas para ChatGPT",
+  "Dónde encontrar LinkNexa",
+  "GitHub: <a href=\"https://github.com/khaledalam/LinkNexa\">github.com/khaledalam/LinkNexa</a>",
+  "LinkNexa pega textos guardados en la página de ajustes de Stack Overflow",
+  "LinkNexa se usa para guardar y pegar prompts frecuentes de ChatGPT"
+ ],
+ "source": "fe6fa62f93d423ec"
+}

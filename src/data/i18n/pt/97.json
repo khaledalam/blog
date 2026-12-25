@@ -1,0 +1,24 @@
+{
+ "of": 97,
+ "lang": "pt",
+ "title": "Lancei meu primeiro produto de hardware | Sensor LED infravermelho",
+ "seoTitle": "Sensor LED infravermelho: meu primeiro hardware artesanal",
+ "description": "Fiz um sensor LED infravermelho de baixo custo que detecta o sinal de qualquer controle remoto a mais de 5 metros. Veja como funciona o circuito de 3x3 cm.",
+ "heroAlt": "Lancei meu primeiro produto de hardware | Sensor LED infravermelho",
+ "segments": [
+  "<strong>Este sensor LED infravermelho é um pequeno circuito feito à mão que detecta a luz infravermelha de um controle remoto, para você checar se os botões ainda funcionam.</strong> Foi meu primeiro produto de hardware lançado, feito com baixo orçamento e o mínimo de componentes.",
+  "Decidi construir à mão um pequeno circuito que ajuda a detectar diodos emissores de luz infravermelha (IR LED), com baixo orçamento e o mínimo possível de componentes.",
+  "O que o sensor LED infravermelho faz",
+  "Funciona com qualquer tipo de controle remoto do mundo",
+  "Ajuda a descobrir se os botões do controle estão funcionando bem ou não",
+  "Especificações",
+  "O alcance do sensor passa de 5 metros",
+  "O produto mede 3 cm x 3 cm x 2 cm e cabe em qualquer lugar",
+  "O que vem na caixa",
+  "Bateria Panasonic CR2032 grátis",
+  "Borracha de ponta dupla grátis",
+  "Veja funcionando",
+  "Para outro projeto meu de hardware, veja <a href=\"/hardware-microcontroller-automation/\">a pequena automação com microcontrolador que me poupou mais de 60 horas por semana</a>."
+ ],
+ "source": "de952fd574a3f0c6"
+}

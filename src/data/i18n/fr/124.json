@@ -1,0 +1,27 @@
+{
+ "of": 124,
+ "lang": "fr",
+ "title": "CloudyInputs | SaaS de prédiction de mots et de phrases par IA, avec brouillon des saisies",
+ "seoTitle": "Autocomplétion de formulaires par IA : CloudyInputs",
+ "description": "CloudyInputs ajoute l’autocomplétion par IA et la prédiction de phrases aux formulaires web, enregistre la saisie aussitôt et offre un tableau de bord.",
+ "heroAlt": "CloudyInputs | SaaS de prédiction de mots et de phrases par IA, avec brouillon des saisies",
+ "segments": [
+  "<em>Mise à jour, décembre 2026 : CloudyInputs a été arrêté. Le service hébergé, la démo et la vidéo ne sont plus en ligne. Le code de l’extension WordPress est toujours sur <a href=\"https://github.com/khaledalam/cloudyinputs-wordpress\">GitHub</a>.</em>",
+  "CloudyInputs offre à vos clients une expérience utilisateur (UX) unique pendant qu’ils remplissent des formulaires : leurs saisies sont enregistrées aussitôt, et l’intelligence artificielle (IA) prédit et complète mots et phrases grâce à l’apprentissage profond",
+  "Le tableau de bord du webmestre",
+  "CloudyInputs vous fournit aussi, en tant que webmestre, un tableau de bord pour suivre en direct ce que tapent vos utilisateurs et en tirer des informations précieuses sur leurs interactions, donc une idée claire de leurs besoins.",
+  "Pourquoi l’autocomplétion par IA est facile à ajouter",
+  "Simple comme bonjour :",
+  "✅ Aucune expérience en code requise",
+  "✅ Aucun schéma de base de données",
+  "✅ Aucun développement",
+  "✅ Aucune étape d’intégration compliquée",
+  "Tarifs",
+  "Tarif par paliers, jusqu’à 0,005 $ par requête",
+  "Tarifs par paliers d’utilisation :",
+  "Et des transformers pour prédire le texte.",
+  "Tableau de bord CloudyInputs avec les données d’autocomplétion par IA",
+  "Tarifs par paliers d’utilisation de CloudyInputs pour l’autocomplétion par IA"
+ ],
+ "source": "ee86568de24cad9a"
+}

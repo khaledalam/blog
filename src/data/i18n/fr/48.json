@@ -1,0 +1,30 @@
+{
+ "of": 48,
+ "lang": "fr",
+ "title": "LinkNexa : collez en un seul clic vos saisies de formulaire fréquentes",
+ "seoTitle": "LinkNexa : vos saisies de formulaire en 1 clic",
+ "description": "LinkNexa est une extension Chrome qui range vos saisies fréquentes dans des dossiers et les colle dans n’importe quel champ en un clic. Gagnez du temps.",
+ "heroAlt": "LinkNexa : collez en un seul clic vos saisies de formulaire fréquentes",
+ "keep": [
+  13
+ ],
+ "segments": [
+  "<em>Mise à jour, décembre 2026 : LinkNexa n’est plus sur le Chrome Web Store ; son site et sa vidéo de démonstration ne sont plus en ligne. La page du projet est toujours sur <a href=\"https://github.com/khaledalam/LinkNexa\">GitHub</a>.</em>",
+  "LinkNexa :&nbsp;l’un des outils les plus productifs, utiles et intéressants est enfin là !",
+  "C’est une extension Google Chrome pour coller en un clic. Elle range vos textes dans des menus et sous-menus (dossiers et valeurs) et les colle rapidement dans N’IMPORTE QUEL champ, partout, pour retrouver et restaurer à tout moment le contenu de vos formulaires.",
+  "Démo : LinkNexa remplit le formulaire de réglages de Stack Overflow",
+  "Ce que fait LinkNexa",
+  "C’est très pratique pour gagner du temps quand on saisit toujours le même contenu dans les formulaires.",
+  "Rangez vos saisies dans des menus et sous-menus bien organisés et collez-les en un clic.",
+  "Vous pouvez enregistrer vos profils sociaux, mots-clés fréquents, préfixes, suffixes, textes, liens de documents, mots de passe, liens de clients, etc.",
+  "Pourquoi pas un simple tableur ?",
+  "Au lieu d’utiliser des tableurs, de copier des URL depuis l’historique du navigateur ou d’autres méthodes manuelles, gagnez beaucoup de temps en rangeant vos liens et textes dans un tableau de bord bien organisé en menus et sous-menus, puis utilisez-les où et quand vous voulez, en un clic dans le menu contextuel.",
+  "Retrouvez le contenu de vos formulaires et restaurez-le à tout moment en un clic avec l’extension de navigateur.",
+  "Démo : LinkNexa enregistre des questions pour ChatGPT",
+  "Où trouver LinkNexa",
+  "GitHub: <a href=\"https://github.com/khaledalam/LinkNexa\">github.com/khaledalam/LinkNexa</a>",
+  "LinkNexa colle des saisies enregistrées dans la page de réglages de Stack Overflow",
+  "LinkNexa enregistre et colle des prompts ChatGPT fréquents"
+ ],
+ "source": "fe6fa62f93d423ec"
+}

@@ -1,0 +1,30 @@
+{
+ "of": 48,
+ "lang": "pt",
+ "title": "LinkNexa: cole com apenas 1 clique o que você mais digita em formulários",
+ "seoTitle": "LinkNexa: preencha formulários frequentes em 1 clique",
+ "description": "LinkNexa é uma extensão do Chrome que guarda em pastas o que você mais digita em formulários e cola em qualquer campo com um clique. Poupe tempo.",
+ "heroAlt": "LinkNexa: cole com apenas 1 clique o que você mais digita em formulários",
+ "keep": [
+  13
+ ],
+ "segments": [
+  "<em>Atualização, dezembro de 2026: o LinkNexa não está mais na Chrome Web Store, e seu site e o vídeo de demonstração saíram do ar. A página do projeto continua no <a href=\"https://github.com/khaledalam/LinkNexa\">GitHub</a>.</em>",
+  "LinkNexa:&nbsp;uma das ferramentas mais produtivas, úteis e interessantes já está disponível!",
+  "É uma extensão do Google Chrome para colar com 1 clique. Ela organiza e guarda seus textos em menus e submenus (pastas e valores) e os cola rapidamente em QUALQUER campo, em qualquer lugar, para você lembrar o conteúdo dos formulários e recuperá-lo quando quiser.",
+  "Demonstração: LinkNexa preenchendo o formulário de configurações do Stack Overflow",
+  "O que o LinkNexa faz",
+  "É muito prático para poupar tempo e esforço ao digitar sempre o mesmo conteúdo nos formulários.",
+  "Organize e guarde seus textos em menus e submenus e cole com um clique.",
+  "Você pode guardar perfis de redes sociais, palavras-chave frequentes, prefixos, sufixos, textos, links de documentos, senhas, links de clientes etc.",
+  "Por que não usar só uma planilha?",
+  "Em vez de usar planilhas, copiar URLs do histórico do navegador ou outros métodos manuais, agora você poupa muito tempo e esforço guardando links e textos em um painel bem organizado de menus e submenus, e usa esses valores quando e onde quiser, com um clique no menu do botão direito.",
+  "Lembre o conteúdo dos formulários e recupere-o a qualquer momento com um clique usando a extensão do navegador.",
+  "Demonstração: LinkNexa guardando perguntas para o ChatGPT",
+  "Onde encontrar o LinkNexa",
+  "GitHub: <a href=\"https://github.com/khaledalam/LinkNexa\">github.com/khaledalam/LinkNexa</a>",
+  "LinkNexa colando textos guardados na página de configurações do Stack Overflow",
+  "LinkNexa usado para guardar e colar prompts frequentes do ChatGPT"
+ ],
+ "source": "fe6fa62f93d423ec"
+}

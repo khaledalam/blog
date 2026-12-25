@@ -1,0 +1,27 @@
+{
+ "of": 124,
+ "lang": "zh",
+ "title": "CloudyInputs | 用 AI 自动预测单词和句子并保存用户输入草稿的 SaaS",
+ "seoTitle": "AI 表单自动补全 SaaS：走进 CloudyInputs",
+ "description": "CloudyInputs 为网页表单加入 AI 自动补全和句子预测，即时保存用户输入，并提供带有洞察数据的仪表盘。",
+ "heroAlt": "CloudyInputs | 用 AI 自动预测单词和句子并保存用户输入草稿的 SaaS",
+ "segments": [
+  "<em>更新（2026 年 12 月）：CloudyInputs 已停止运营，托管服务、演示和视频均已下线。WordPress 插件的源代码仍在 <a href=\"https://github.com/khaledalam/cloudyinputs-wordpress\">GitHub</a> 上。</em>",
+  "CloudyInputs 为你的客户在填写表单时带来独特的用户体验（UX）：即时保存他们输入的内容，并利用人工智能（AI）深度学习预测和自动补全单词与句子",
+  "网站管理员仪表盘",
+  "CloudyInputs 还为网站管理员提供仪表盘，让你即时了解用户正在输入什么，获得关于用户互动的宝贵洞察，从而清楚了解他们的需求。",
+  "为什么 AI 表单自动补全很容易添加",
+  "轻而易举：",
+  "✅ 无需编程经验",
+  "✅ 无需数据库结构",
+  "✅ 无需开发",
+  "✅ 没有复杂的集成步骤",
+  "价格",
+  "阶梯定价，每次请求最高 0.005 美元",
+  "按使用量阶梯定价：",
+  "并使用 transformers 进行文本预测。",
+  "CloudyInputs 仪表盘，显示 AI 表单自动补全的洞察数据",
+  "CloudyInputs 的 AI 表单自动补全阶梯定价"
+ ],
+ "source": "ee86568de24cad9a"
+}
