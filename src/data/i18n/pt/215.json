@@ -1,0 +1,41 @@
+{
+ "of": 215,
+ "lang": "pt",
+ "title": "[PHP-DEV] [Ideia de RFC] Proposta: desenrolar laços no código do usuário com o atributo #[Unroll(N)]",
+ "seoTitle": "Desenrolar laços em PHP: ideia de RFC #[Unroll(N)]",
+ "description": "Desenrolar laços em PHP a partir do código do usuário: uma ideia inicial de RFC para um atributo #[Unroll(N)] que expande laços críticos na compilação.",
+ "keep": [
+  11,
+  26
+ ],
+ "segments": [
+  "Olá,",
+  "Gostaria de compartilhar uma ideia inicial de proposta que permite expressar o <strong>desenrolamento de laços</strong> direto do código do usuário, com uma sintaxe simples de atributo: <code><strong>#[Unroll(N)]</strong></code>.",
+  "Motivação",
+  "Desenrolar laços é uma estratégia de otimização bem conhecida, usada por compiladores para reduzir o custo dos saltos condicionais e melhorar o pipeline da CPU, repetindo várias vezes o corpo do laço.",
+  "Em PHP, muitas vezes desenrolamos laços à mão para ganhar desempenho em caminhos críticos, assim:",
+  "Isso é cansativo e sujeito a erros, principalmente quando a lógica é mais complexa.",
+  "Ideia: a sintaxe #[Unroll(N)]",
+  "E se o PHP permitisse anotar laços assim?",
+  "O compilador poderia então <em>transformar</em> isso em uma versão desenrolada equivalente na compilação, sem duplicação manual e mantendo o código legível.",
+  "Prova de conceito",
+  "Em uma versão modificada do compilador do PHP, implementamos uma otimização específica para exatamente este padrão de laço:",
+  "<a href=\"https://3v4l.org/T23MH\">https://3v4l.org/T23MH</a>",
+  "Limitações e escopo",
+  "Ainda não é uma RFC completa, apenas uma ideia em busca de opiniões. Limitações atuais:",
+  "Ainda não há substituição genérica da AST, só uma demonstração de um caso específico.",
+  "Não lida com fluxo de controle complexo, instruções não triviais nem iteração com várias variáveis.",
+  "O atributo é ignorado no PHP de produção; exige um compilador modificado.",
+  "Perguntas em aberto",
+  "Há interesse em permitir <em>otimizações dirigidas pelo usuário</em> como esta?",
+  "O PHP estaria disposto a ampliar nessa direção o comportamento do compilador guiado por atributos?",
+  "Quais são os riscos de expor otimizações de baixo nível aos usuários?",
+  "Isso poderia ser generalizado no JIT?",
+  "Código e demonstração",
+  "Compartilho com prazer um patch inicial de prova de conceito em desenvolvimento [0], se houver interesse.",
+  "Aguardo as opiniões de vocês.",
+  "Atenciosamente,<br>Khaled Alam",
+  "[0]&nbsp;<a href=\"https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df\" target=\"_blank\" rel=\"noreferrer noopener\">https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df</a>"
+ ],
+ "source": "7ac5c6f12fe44e54"
+}

@@ -1,0 +1,41 @@
+{
+ "of": 215,
+ "lang": "id",
+ "title": "[PHP-DEV] [Ide RFC] Usulan: Membuka Loop dari Kode Pengguna dengan Atribut #[Unroll(N)]",
+ "seoTitle": "Loop Unrolling di PHP: Ide RFC Atribut #[Unroll(N)]",
+ "description": "Loop unrolling di PHP dari kode pengguna: ide awal RFC untuk atribut #[Unroll(N)] yang memungkinkan kompiler membuka loop sibuk saat kompilasi.",
+ "keep": [
+  11,
+  26
+ ],
+ "segments": [
+  "Halo,",
+  "Saya ingin membagikan ide usulan awal yang memungkinkan <strong>loop unrolling</strong> (membuka loop) dinyatakan langsung dari kode pengguna dengan sintaks atribut sederhana: <code><strong>#[Unroll(N)]</strong></code>.",
+  "Motivasi",
+  "Loop unrolling adalah strategi optimasi terkenal yang dipakai kompiler untuk mengurangi beban lompatan bersyarat dan memperbaiki pipeline CPU dengan mengulang isi loop beberapa kali.",
+  "Di PHP, kita sering membuka loop dengan tangan demi performa di jalur yang sibuk, seperti ini:",
+  "Ini melelahkan dan rawan salah, apalagi jika logikanya lebih rumit.",
+  "Ide: sintaks #[Unroll(N)]",
+  "Bagaimana jika PHP mengizinkan loop diberi anotasi seperti ini?",
+  "Kompiler lalu bisa <em>mengubahnya</em> menjadi versi terbuka yang setara saat kompilasi, tanpa penggandaan manual dan dengan sumber yang tetap mudah dibaca.",
+  "Bukti konsep",
+  "Dalam versi kompiler PHP yang dimodifikasi, kami menerapkan optimasi kasus khusus tepat untuk pola loop ini:",
+  "<a href=\"https://3v4l.org/T23MH\">https://3v4l.org/T23MH</a>",
+  "Batasan dan cakupan",
+  "Ini belum RFC lengkap, baru ide yang mencari masukan. Batasan saat ini:",
+  "Belum ada penggantian AST yang umum, baru demo untuk satu kasus khusus.",
+  "Tidak menangani alur kontrol rumit, pernyataan yang tidak sepele, atau iterasi banyak variabel.",
+  "Atribut diabaikan di PHP produksi; butuh kompiler yang dimodifikasi.",
+  "Pertanyaan terbuka",
+  "Apakah ada minat untuk mengizinkan <em>optimasi yang diarahkan pengguna</em> seperti ini?",
+  "Apakah PHP bersedia memperluas perilaku kompiler berbasis atribut ke arah ini?",
+  "Apa risikonya membuka optimasi tingkat rendah kepada pengguna?",
+  "Bisakah ini digeneralisasi di JIT saja?",
+  "Kode sumber dan demo",
+  "Dengan senang hati saya bagikan patch bukti konsep awal yang masih dikembangkan [0] jika ada yang berminat.",
+  "Saya menantikan pendapat Anda.",
+  "Salam hormat,<br>Khaled Alam",
+  "[0]&nbsp;<a href=\"https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df\" target=\"_blank\" rel=\"noreferrer noopener\">https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df</a>"
+ ],
+ "source": "7ac5c6f12fe44e54"
+}

@@ -1,0 +1,41 @@
+{
+ "of": 215,
+ "lang": "fr",
+ "title": "[PHP-DEV] [Idée de RFC] Proposition : dérouler les boucles depuis le code utilisateur avec l’attribut #[Unroll(N)]",
+ "seoTitle": "Déroulage de boucles en PHP : idée de RFC #[Unroll(N)]",
+ "description": "Déroulage de boucles en PHP depuis le code utilisateur : une première idée de RFC pour un attribut #[Unroll(N)] qui développe les boucles à la compilation.",
+ "keep": [
+  11,
+  26
+ ],
+ "segments": [
+  "Bonjour,",
+  "J’aimerais partager une première idée de proposition permettant d’exprimer le <strong>déroulage de boucles</strong> directement depuis le code utilisateur, avec une simple syntaxe d’attribut : <code><strong>#[Unroll(N)]</strong></code>.",
+  "Motivation du projet",
+  "Le déroulage de boucles est une optimisation bien connue des compilateurs : en répétant plusieurs fois le corps de la boucle, elle réduit le coût des sauts conditionnels et améliore le pipeline du processeur.",
+  "En PHP, on déroule souvent les boucles à la main pour gagner en performance sur les chemins critiques, comme ceci :",
+  "C’est fastidieux et source d’erreurs, surtout quand la logique est plus complexe.",
+  "Idée : la syntaxe #[Unroll(N)]",
+  "Et si PHP permettait d’annoter les boucles ainsi ?",
+  "Le compilateur pourrait alors <em>transformer</em> cela en une version déroulée équivalente à la compilation, sans duplication manuelle et en gardant le code lisible.",
+  "Preuve de concept",
+  "Dans une version modifiée du compilateur PHP, nous avons implémenté une optimisation spécifique pour exactement ce motif de boucle :",
+  "<a href=\"https://3v4l.org/T23MH\">https://3v4l.org/T23MH</a>",
+  "Limites et portée",
+  "Ce n’est pas encore une RFC complète, seulement une idée en quête d’avis. Limites actuelles :",
+  "Pas encore de remplacement générique de l’AST, juste une démonstration d’un cas particulier.",
+  "Ne gère pas les flux de contrôle complexes, les instructions non triviales ni l’itération sur plusieurs variables.",
+  "L’attribut est ignoré par le PHP de production ; il faut un compilateur modifié.",
+  "Questions ouvertes",
+  "Y a-t-il un intérêt à permettre ce type d’<em>optimisations dirigées par l’utilisateur</em> ?",
+  "PHP serait-il prêt à étendre dans ce sens un comportement du compilateur piloté par attributs ?",
+  "Quels sont les risques d’exposer des optimisations de bas niveau aux utilisateurs ?",
+  "Pourrait-on plutôt généraliser cela dans le JIT ?",
+  "Code source et démo",
+  "Je partage volontiers un premier correctif de preuve de concept en cours de développement [0] si cela intéresse.",
+  "Dans l’attente de vos avis.",
+  "Cordialement,<br>Khaled Alam",
+  "[0]&nbsp;<a href=\"https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df\" target=\"_blank\" rel=\"noreferrer noopener\">https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df</a>"
+ ],
+ "source": "7ac5c6f12fe44e54"
+}

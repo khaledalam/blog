@@ -1,0 +1,41 @@
+{
+ "of": 215,
+ "lang": "es",
+ "title": "[PHP-DEV] [Idea de RFC] Propuesta: desenrollado de bucles desde el código de usuario con el atributo #[Unroll(N)]",
+ "seoTitle": "Desenrollado de bucles en PHP: idea de RFC #[Unroll(N)]",
+ "description": "Desenrollado de bucles en PHP desde el código de usuario: una idea inicial de RFC para un atributo #[Unroll(N)] que expande bucles críticos al compilar.",
+ "keep": [
+  11,
+  26
+ ],
+ "segments": [
+  "Hola:",
+  "Me gustaría compartir una propuesta inicial que permite expresar el <strong>desenrollado de bucles</strong> directamente desde el código de usuario con una sintaxis de atributo sencilla: <code><strong>#[Unroll(N)]</strong></code>.",
+  "Motivación",
+  "El desenrollado de bucles es una estrategia de optimización muy conocida que usan los compiladores para reducir el coste de los saltos condicionales y aprovechar mejor el pipeline de la CPU, repitiendo varias veces el cuerpo del bucle.",
+  "En PHP solemos desenrollar bucles a mano para ganar rendimiento en los caminos críticos, así:",
+  "Es tedioso y propenso a errores, sobre todo cuando la lógica es más compleja.",
+  "Idea: la sintaxis #[Unroll(N)]",
+  "¿Y si PHP permitiera anotar los bucles así?",
+  "El compilador podría entonces <em>transformarlo</em> en una versión desenrollada equivalente al compilar, sin duplicar código a mano y manteniendo legible el fuente.",
+  "Prueba de concepto",
+  "En una versión modificada del compilador de PHP implementamos una optimización específica justo para este patrón de bucle:",
+  "<a href=\"https://3v4l.org/T23MH\">https://3v4l.org/T23MH</a>",
+  "Limitaciones y alcance",
+  "Todavía no es una RFC completa, solo una idea que busca opiniones. Limitaciones actuales:",
+  "Aún no hay sustitución genérica del AST, solo una demo de un caso concreto.",
+  "No maneja flujos de control complejos, sentencias no triviales ni iteración con varias variables.",
+  "El atributo se ignora en PHP de producción; hace falta un compilador modificado.",
+  "Preguntas abiertas",
+  "¿Hay interés en permitir <em>optimizaciones dirigidas por el usuario</em> como esta?",
+  "¿Estaría PHP dispuesto a ampliar en esta dirección el comportamiento del compilador guiado por atributos?",
+  "¿Qué riesgos tiene exponer optimizaciones de bajo nivel a los usuarios?",
+  "¿Podría generalizarse esto en el JIT?",
+  "Código y demo",
+  "Con gusto comparto un primer parche de prueba en desarrollo [0] si hay interés.",
+  "Quedo a la espera de vuestras opiniones.",
+  "Un saludo,<br>Khaled Alam",
+  "[0]&nbsp;<a href=\"https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df\" target=\"_blank\" rel=\"noreferrer noopener\">https://gist.github.com/khaledalam/2f2237733e1cc3ec74d597b1b20d94df</a>"
+ ],
+ "source": "7ac5c6f12fe44e54"
+}
