@@ -230,7 +230,7 @@ body.home .page > main { max-width: none; }
 .meta { color: var(--muted); font-size: .8rem; display: flex; gap: .35rem .6rem; flex-wrap: wrap; align-items: center; }
 .meta .dot::before { content: '·'; margin-inline-end: .6rem; }
 .label { color: var(--accent); font-weight: 600; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
-[lang='ar'] .label { letter-spacing: 0; }
+:is([lang='ar'], [lang='ur'], [lang='hi'], [lang='bn']) .label { letter-spacing: 0; }
 
 /* ---------- article ---------- */
 .crumbs { margin: .5rem 0 1.1rem; font-size: .85rem; color: var(--muted); display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }

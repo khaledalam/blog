@@ -5,7 +5,7 @@ import Comments from '../components/Comments.astro';
 import LangMenu from '../components/LangMenu.astro';
 import { SITE, PERSON, COUNTER_URL } from '../config';
 import { allPosts, url } from '../lib/posts.mjs';
-import { ui, fmtDate, LANGS } from '../lib/ui.mjs';
+import { ui, fmtDate, LANGS, labelOf } from '../lib/ui.mjs';
 import { rewriteBody, size, webp } from '../lib/images';
 
 export function getStaticPaths() {
@@ -42,7 +42,7 @@ const body = (await rewriteBody(post.html, post.hero)).replace(
 );
 const heroSize = post.hero ? (post.heroW && post.heroH ? { w: post.heroW, h: post.heroH } : await size(post.hero)) : null;
 const heroWebp = post.hero ? webp(post.hero) : null;
-const label = post.categories.find((c: string) => !['software', 'Uncategorized'].includes(c)) ?? t.software;
+const label = labelOf(post.categories, t);
 const showViews = Boolean(COUNTER_URL) || post.views > 0;
 
 const plainText = post.html.replace(/<[^>]*>/g, ' ');
@@ -124,7 +124,7 @@ const jsonLd = [
 >
   <article lang={L.tag} dir={post.dir}>
     <nav class="crumbs" aria-label={t.crumbs}>
-      <a href={t.home}>{t.blog}</a><span aria-hidden="true">/</span><span class="label" dir="ltr">{label}</span>
+      <a href={t.home}>{t.blog}</a><span aria-hidden="true">/</span><span class="label">{label}</span>
       <LangMenu lang={post.lang} alternates={post.alternates} />
     </nav>
     <h1>{post.title}</h1>

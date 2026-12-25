@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { SITE, PERSON, COUNTER_URL } from '../config';
 import LangMenu from './LangMenu.astro';
 import { allPosts, postLangs, url } from '../lib/posts.mjs';
-import { ui, fmtDate, LANGS } from '../lib/ui.mjs';
+import { ui, fmtDate, LANGS, TOPICS, topicsOf, labelOf } from '../lib/ui.mjs';
 
 // The post list, shared by / (English) and /<lang>/: every post that exists in the language, newest first.
 interface Props { lang?: string }
@@ -16,19 +16,6 @@ const home = url(SITE.url, t.home);
 const alternates = postLangs.map((l: string) => ({ lang: l, path: LANGS[l].path }));
 
 import { webp } from '../lib/images';
-
-// Topic chips filter the list in place. Each groups a few WordPress categories.
-const TOPICS: Record<string, string[]> = {
-  PHP: ['php', 'open source'],
-  'AI': ['ai'],
-  Projects: ['projects', 'saas'],
-  'How-to': ['howto', 'api', 'javascript', 'algorithm'],
-  Leadership: ['cto', 'management', 'dubai'],
-};
-const topicsOf = (cats: string[]) =>
-  Object.entries(TOPICS).filter(([, c]) => cats.some(x => c.includes(x))).map(([t]) => t);
-const labelOf = (cats: string[]) =>
-  topicsOf(cats)[0] ?? cats.find(c => !['software', 'Uncategorized'].includes(c)) ?? 'Software';
 
 const items = posts.map(p => ({
   path: p.path,
@@ -44,7 +31,7 @@ const items = posts.map(p => ({
   large: p.hero ? webp(p.hero) ?? p.hero : null,
   heroAlt: p.heroAlt ?? '',
   topics: topicsOf(p.categories),
-  label: labelOf(p.categories),
+  label: labelOf(p.categories, t),
 }));
 const fmt = (d: string) => fmtDate(d, lang);
 
@@ -98,7 +85,7 @@ const jsonLd = [
           <div lang={LANGS[p.lang].tag} dir={p.dir}>
             <h2><a href={p.path}>{p.title}</a></h2>
             <p class="venue">
-              <span class="label" dir="ltr">{p.label}</span>
+              <span class="label">{p.label}</span>
               <time datetime={p.date}>{fmt(p.date)}</time>
               <span>{t.minRead(p.readingMinutes)}</span>
               {(COUNTER_URL || p.views > 0) && (

@@ -45,6 +45,7 @@ const UI = {
     elsewhere: 'Elsewhere',
     site: 'Site',
     software: 'Software',
+    hardware: 'Hardware',
   },
   ar: {
     home: '/ar/',
@@ -83,6 +84,7 @@ const UI = {
     elsewhere: 'روابط أخرى',
     site: 'الموقع',
     software: 'برمجيات',
+    hardware: 'عتاد',
   },
 };
 
@@ -104,6 +106,24 @@ for (const [lang, s] of Object.entries(json('ui.json'))) {
   for (const k of Object.keys(s)) if (k.startsWith('c.')) t.comments[k.slice(2)] = s[k];
   UI[lang] = t;
 }
+
+// Topics group a few WordPress categories. They drive the filter on the post list and every post's label.
+export const TOPICS = {
+  PHP: ['php', 'open source'],
+  AI: ['ai'],
+  Projects: ['projects', 'saas'],
+  'How-to': ['howto', 'api', 'javascript', 'algorithm'],
+  Leadership: ['cto', 'management', 'dubai'],
+};
+export const topicsOf = (cats) =>
+  Object.keys(TOPICS).filter(k => cats.some(c => TOPICS[k].includes(c)));
+// One label per post, in the page's language.
+export const labelOf = (cats, t) => {
+  const topic = topicsOf(cats)[0];
+  if (topic) return t.topics[topic];
+  const cat = cats.find(c => !['software', 'Uncategorized'].includes(c));
+  return cat ? t[cat] ?? cat : t.software;
+};
 
 export const ui = (lang) => {
   if (!UI[lang]) throw new Error(`no interface text for "${lang}"`);

@@ -41,7 +41,8 @@
   "c.sending": "正在发送…",
   "c.thanks": "谢谢，你的评论正在等待审核。",
   "c.wrong": "出了点问题，请重试。",
-  "c.offline": "无法连接服务器，请重试。"
+  "c.offline": "无法连接服务器，请重试。",
+  "hardware": "硬件"
  },
  "hi": {
   "blog": "ब्लॉग",
@@ -85,7 +86,8 @@
   "c.sending": "भेजा जा रहा है…",
   "c.thanks": "धन्यवाद, आपकी टिप्पणी जाँच की प्रतीक्षा में है।",
   "c.wrong": "कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।",
-  "c.offline": "सर्वर से संपर्क नहीं हो सका। कृपया फिर कोशिश करें।"
+  "c.offline": "सर्वर से संपर्क नहीं हो सका। कृपया फिर कोशिश करें।",
+  "hardware": "हार्डवेयर"
  },
  "es": {
   "blog": "Blog",
@@ -129,7 +131,8 @@
   "c.sending": "Enviando…",
   "c.thanks": "Gracias, tu comentario está pendiente de revisión.",
   "c.wrong": "Algo salió mal. Inténtalo de nuevo.",
-  "c.offline": "No se pudo contactar con el servidor. Inténtalo de nuevo."
+  "c.offline": "No se pudo contactar con el servidor. Inténtalo de nuevo.",
+  "hardware": "Hardware"
  },
  "fr": {
   "blog": "Blog",
@@ -173,7 +176,8 @@
   "c.sending": "Envoi…",
   "c.thanks": "Merci, votre commentaire est en attente de relecture.",
   "c.wrong": "Une erreur est survenue. Réessayez.",
-  "c.offline": "Impossible de joindre le serveur. Réessayez."
+  "c.offline": "Impossible de joindre le serveur. Réessayez.",
+  "hardware": "Matériel"
  },
  "bn": {
   "blog": "ব্লগ",
@@ -217,7 +221,8 @@
   "c.sending": "পাঠানো হচ্ছে…",
   "c.thanks": "ধন্যবাদ, আপনার মন্তব্য যাচাইয়ের অপেক্ষায় আছে।",
   "c.wrong": "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-  "c.offline": "সার্ভারে পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
+  "c.offline": "সার্ভারে পৌঁছানো যায়নি। আবার চেষ্টা করুন।",
+  "hardware": "হার্ডওয়্যার"
  },
  "pt": {
   "blog": "Blog",
@@ -261,7 +266,8 @@
   "c.sending": "Enviando…",
   "c.thanks": "Obrigado, seu comentário aguarda revisão.",
   "c.wrong": "Algo deu errado. Tente novamente.",
-  "c.offline": "Não foi possível acessar o servidor. Tente novamente."
+  "c.offline": "Não foi possível acessar o servidor. Tente novamente.",
+  "hardware": "Hardware"
  },
  "id": {
   "blog": "Blog",
@@ -305,7 +311,8 @@
   "c.sending": "Mengirim…",
   "c.thanks": "Terima kasih, komentar Anda menunggu peninjauan.",
   "c.wrong": "Terjadi kesalahan. Silakan coba lagi.",
-  "c.offline": "Server tidak dapat dihubungi. Silakan coba lagi."
+  "c.offline": "Server tidak dapat dihubungi. Silakan coba lagi.",
+  "hardware": "Perangkat keras"
  },
  "ur": {
   "blog": "بلاگ",
@@ -349,7 +356,8 @@
   "c.sending": "بھیجا جا رہا ہے…",
   "c.thanks": "شکریہ، آپ کا تبصرہ جائزے کا منتظر ہے۔",
   "c.wrong": "کچھ غلط ہو گیا۔ براہِ کرم دوبارہ کوشش کریں۔",
-  "c.offline": "سرور سے رابطہ نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔"
+  "c.offline": "سرور سے رابطہ نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔",
+  "hardware": "ہارڈویئر"
  },
  "ru": {
   "blog": "Блог",
@@ -393,6 +401,7 @@
   "c.sending": "Отправка…",
   "c.thanks": "Спасибо, ваш комментарий ожидает проверки.",
   "c.wrong": "Что-то пошло не так. Попробуйте ещё раз.",
-  "c.offline": "Не удалось связаться с сервером. Попробуйте ещё раз."
+  "c.offline": "Не удалось связаться с сервером. Попробуйте ещё раз.",
+  "hardware": "Оборудование"
  }
 }
