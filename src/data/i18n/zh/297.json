@@ -36,7 +36,7 @@
   "怎样一次添加我所有的 Codeforces 好友？",
   "在 Codeforces 设置中创建一个 API 密钥，粘贴到 Settings 标签页。密钥和私钥只保存在你的设备上。私钥用来为每次请求签名，从不发送出去。点一个按钮就能把两者都删除。",
   "手机上能用吗？",
-  "能。打开网站，选择<strong>添加到主屏幕</strong>或<strong>安装应用</strong>。还有一款 iPhone 应用正在等待 Apple 审核。",
+  "能。打开网站，选择<strong>添加到主屏幕</strong>或<strong>安装应用</strong>。<a href=\"https://apps.apple.com/app/id6851721027\">App Store</a> 上还有免费的 iPhone 应用。",
   "有 Chrome 扩展吗？",
   "正在等待 Chrome 应用商店审核。它会在 codeforces.com 的用户名旁显示绿点，并能在星标好友上线或比赛即将开始时提醒你。获批后我会在这里加上链接。",
   "这是 Codeforces 的官方产品吗？",
@@ -50,5 +50,5 @@
   "Codeforces 等级分历史曲线，以及按难度统计解题数的柱状图",
   "即将开始的 Codeforces 比赛，带倒计时和加入日历的链接"
  ],
- "source": "653c96caf7b31afe"
+ "source": "64a080a390e7630b"
 }

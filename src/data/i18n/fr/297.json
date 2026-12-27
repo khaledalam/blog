@@ -36,7 +36,7 @@
   "Comment ajouter tous mes amis Codeforces d’un coup ?",
   "Créez une clé d’API dans vos paramètres Codeforces et collez-la dans l’onglet Settings. La clé et le secret sont enregistrés uniquement sur votre appareil. Le secret signe chaque requête et n’est jamais envoyé. Un bouton permet de supprimer les deux.",
   "Puis-je l’utiliser sur mon téléphone ?",
-  "Oui. Ouvrez le site et choisissez <strong>Sur l’écran d’accueil</strong> ou <strong>Installer l’application</strong>. Une application iPhone attend aussi la validation d’Apple.",
+  "Oui. Ouvrez le site et choisissez <strong>Sur l’écran d’accueil</strong> ou <strong>Installer l’application</strong>. Une application iPhone gratuite est aussi disponible sur l’<a href=\"https://apps.apple.com/app/id6851721027\">App Store</a>.",
   "Existe-t-il une extension Chrome ?",
   "Elle est en attente de validation sur le Chrome Web Store. Elle place des points verts à côté des pseudos sur codeforces.com, et peut vous prévenir quand un ami marqué d’une étoile se connecte ou qu’un concours va commencer. J’ajouterai le lien ici dès qu’elle sera approuvée.",
   "Est-ce un produit officiel de Codeforces ?",
@@ -50,5 +50,5 @@
   "Courbe de l’historique du classement Codeforces et diagramme en barres des problèmes résolus par difficulté",
   "Prochains concours Codeforces avec compte à rebours et lien d’ajout à l’agenda"
  ],
- "source": "653c96caf7b31afe"
+ "source": "64a080a390e7630b"
 }

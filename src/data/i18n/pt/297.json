@@ -36,7 +36,7 @@
   "Como adiciono todos os meus amigos do Codeforces de uma vez?",
   "Crie uma chave de API nas configurações do Codeforces e cole-a na aba Settings. A chave e o segredo ficam salvos apenas no seu aparelho. O segredo assina cada requisição e nunca é enviado. Você pode remover os dois com um botão.",
   "Posso usar no celular?",
-  "Sim. Abra o site e escolha <strong>Adicionar à Tela de Início</strong> ou <strong>Instalar aplicativo</strong>. Um aplicativo para iPhone também aguarda a análise da Apple.",
+  "Sim. Abra o site e escolha <strong>Adicionar à Tela de Início</strong> ou <strong>Instalar aplicativo</strong>. Também há um aplicativo gratuito para iPhone na <a href=\"https://apps.apple.com/app/id6851721027\">App Store</a>.",
   "Existe uma extensão para o Chrome?",
   "Ela aguarda análise na Chrome Web Store. Coloca pontos verdes ao lado dos handles em codeforces.com e pode avisar quando um amigo com estrela fica online ou um concurso está para começar. Vou adicionar o link aqui quando for aprovada.",
   "É um produto oficial do Codeforces?",
@@ -50,5 +50,5 @@
   "Gráfico do histórico de rating no Codeforces e gráfico de barras dos problemas resolvidos por dificuldade",
   "Próximos concursos do Codeforces com contagem regressiva e link para adicionar à agenda"
  ],
- "source": "653c96caf7b31afe"
+ "source": "64a080a390e7630b"
 }

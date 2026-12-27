@@ -36,7 +36,7 @@
   "Bagaimana cara menambahkan semua teman Codeforces sekaligus?",
   "Buat kunci API di pengaturan Codeforces Anda dan tempelkan di tab Settings. Kunci dan rahasianya hanya disimpan di perangkat Anda. Rahasia itu menandatangani setiap permintaan dan tidak pernah dikirim. Keduanya bisa dihapus dengan satu tombol.",
   "Bisakah dipakai di ponsel?",
-  "Bisa. Buka situsnya lalu pilih <strong>Tambah ke Layar Utama</strong> atau <strong>Instal aplikasi</strong>. Aplikasi iPhone juga sedang menunggu peninjauan Apple.",
+  "Bisa. Buka situsnya lalu pilih <strong>Tambah ke Layar Utama</strong> atau <strong>Instal aplikasi</strong>. Ada juga aplikasi iPhone gratis di <a href=\"https://apps.apple.com/app/id6851721027\">App Store</a>.",
   "Apakah ada ekstensi Chrome?",
   "Sedang menunggu peninjauan di Chrome Web Store. Ekstensi itu memasang titik hijau di samping handle di codeforces.com, dan bisa memberi tahu saat teman berbintang online atau kontes akan dimulai. Tautannya akan saya tambahkan di sini setelah disetujui.",
   "Apakah ini produk resmi Codeforces?",
@@ -50,5 +50,5 @@
   "Grafik riwayat rating Codeforces dan diagram batang soal selesai menurut tingkat kesulitan",
   "Kontes Codeforces mendatang dengan hitung mundur dan tautan tambah ke kalender"
  ],
- "source": "653c96caf7b31afe"
+ "source": "64a080a390e7630b"
 }
