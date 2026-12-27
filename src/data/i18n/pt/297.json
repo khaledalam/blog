@@ -38,7 +38,7 @@
   "Posso usar no celular?",
   "Sim. Abra o site e escolha <strong>Adicionar à Tela de Início</strong> ou <strong>Instalar aplicativo</strong>. Também há um aplicativo gratuito para iPhone na <a href=\"https://apps.apple.com/app/id6851721027\">App Store</a>.",
   "Existe uma extensão para o Chrome?",
-  "Ela aguarda análise na Chrome Web Store. Coloca pontos verdes ao lado dos handles em codeforces.com e pode avisar quando um amigo com estrela fica online ou um concurso está para começar. Vou adicionar o link aqui quando for aprovada.",
+  "Sim, está disponível de graça na <a href=\"https://chromewebstore.google.com/detail/codeforces-green-dot/hkdknjllamblhnehflcgeabkhkldpjcg\">Chrome Web Store</a>. Coloca pontos verdes ao lado dos handles em codeforces.com e pode avisar quando um amigo com estrela fica online ou um concurso está para começar.",
   "É um produto oficial do Codeforces?",
   "Não. É um projeto independente que usa a API pública.",
   "Principais conclusões",
@@ -50,5 +50,5 @@
   "Gráfico do histórico de rating no Codeforces e gráfico de barras dos problemas resolvidos por dificuldade",
   "Próximos concursos do Codeforces com contagem regressiva e link para adicionar à agenda"
  ],
- "source": "64a080a390e7630b"
+ "source": "ffb1669fca43994a"
 }

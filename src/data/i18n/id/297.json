@@ -38,7 +38,7 @@
   "Bisakah dipakai di ponsel?",
   "Bisa. Buka situsnya lalu pilih <strong>Tambah ke Layar Utama</strong> atau <strong>Instal aplikasi</strong>. Ada juga aplikasi iPhone gratis di <a href=\"https://apps.apple.com/app/id6851721027\">App Store</a>.",
   "Apakah ada ekstensi Chrome?",
-  "Sedang menunggu peninjauan di Chrome Web Store. Ekstensi itu memasang titik hijau di samping handle di codeforces.com, dan bisa memberi tahu saat teman berbintang online atau kontes akan dimulai. Tautannya akan saya tambahkan di sini setelah disetujui.",
+  "Ada, gratis di <a href=\"https://chromewebstore.google.com/detail/codeforces-green-dot/hkdknjllamblhnehflcgeabkhkldpjcg\">Chrome Web Store</a>. Ekstensi itu memasang titik hijau di samping handle di codeforces.com, dan bisa memberi tahu saat teman berbintang online atau kontes akan dimulai.",
   "Apakah ini produk resmi Codeforces?",
   "Bukan. Ini proyek independen yang memakai API publik.",
   "Poin utama",
@@ -50,5 +50,5 @@
   "Grafik riwayat rating Codeforces dan diagram batang soal selesai menurut tingkat kesulitan",
   "Kontes Codeforces mendatang dengan hitung mundur dan tautan tambah ke kalender"
  ],
- "source": "64a080a390e7630b"
+ "source": "ffb1669fca43994a"
 }

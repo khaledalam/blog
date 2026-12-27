@@ -38,7 +38,7 @@
   "Puis-je l’utiliser sur mon téléphone ?",
   "Oui. Ouvrez le site et choisissez <strong>Sur l’écran d’accueil</strong> ou <strong>Installer l’application</strong>. Une application iPhone gratuite est aussi disponible sur l’<a href=\"https://apps.apple.com/app/id6851721027\">App Store</a>.",
   "Existe-t-il une extension Chrome ?",
-  "Elle est en attente de validation sur le Chrome Web Store. Elle place des points verts à côté des pseudos sur codeforces.com, et peut vous prévenir quand un ami marqué d’une étoile se connecte ou qu’un concours va commencer. J’ajouterai le lien ici dès qu’elle sera approuvée.",
+  "Oui, elle est disponible gratuitement sur le <a href=\"https://chromewebstore.google.com/detail/codeforces-green-dot/hkdknjllamblhnehflcgeabkhkldpjcg\">Chrome Web Store</a>. Elle place des points verts à côté des pseudos sur codeforces.com, et peut vous prévenir quand un ami marqué d’une étoile se connecte ou qu’un concours va commencer.",
   "Est-ce un produit officiel de Codeforces ?",
   "Non. C’est un projet indépendant qui utilise l’API publique.",
   "À retenir",
@@ -50,5 +50,5 @@
   "Courbe de l’historique du classement Codeforces et diagramme en barres des problèmes résolus par difficulté",
   "Prochains concours Codeforces avec compte à rebours et lien d’ajout à l’agenda"
  ],
- "source": "64a080a390e7630b"
+ "source": "ffb1669fca43994a"
 }
