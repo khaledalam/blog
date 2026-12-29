@@ -23,7 +23,7 @@ export const PERSON = {
   name: 'Khaled Alam',
   alternateName: 'خالد علام',
   url: 'https://khaledalam.net',
-  image: 'https://khaledalam.net/Khaled_Alam_tea.jpg',
+  image: 'https://khaledalam.net/Khaled_Alam_DP_Gray.jpg',
   jobTitle: 'Software Specialist',
   sameAs: [
     'https://github.com/khaledalam',
