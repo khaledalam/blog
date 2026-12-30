@@ -17,8 +17,8 @@ import { ADMIN_HTML } from './waitlist-admin.js';
 //
 // Nothing here sends email unless MAIL_MODE=live. Without it, signups are stored
 // and become 'active' straight away, and /admin/launch only previews.
-// There is deliberately no endpoint that takes an address or message from the
-// caller and sends it: every email is a fixed template sent to stored subscribers.
+// No endpoint takes an address from the caller and sends to it. Emails here are fixed
+// templates; the newsletter's own text is written and sent through src/newsletter.js.
 
 // The lists. 'newsletter' is the general one on the homepage. A book has its own list of people who asked to
 // hear about that book only: its form is gone from the website, but they can still get its launch email.
@@ -177,16 +177,21 @@ const NEWSLETTER_COPY = {
 };
 const copyFor = (lang, book) => (BOOKS[book]?.newsletter ? { ...COPY[lang], ...NEWSLETTER_COPY[lang] } : COPY[lang]);
 
-export function emailHtml(lang, paragraphs, button, footer) {
+/** The card every email sits in. `inner` must already be safe HTML. */
+export function emailFrame(lang, inner) {
   const c = COPY[lang];
   return `<!doctype html><html lang="${lang}" dir="${c.dir}"><body style="margin:0;background:#f6f1e4;padding:32px 16px">
 <div style="max-width:520px;margin:0 auto;background:#fffdf7;border:1px solid #e4dcc6;border-radius:6px;padding:32px 28px;font-family:${
     lang === 'ar' ? "'Noto Naskh Arabic',Amiri,Tahoma,serif" : 'Georgia,serif'
   };color:#23262a;font-size:17px;line-height:1.8;text-align:${lang === 'ar' ? 'right' : 'left'}">
-${paragraphs.map((p) => `<p style="margin:0 0 18px">${esc(p)}</p>`).join('')}
-<p style="margin:26px 0"><a href="${esc(button.href)}" style="display:inline-block;background:#1f3b2f;color:#f6f1e4;text-decoration:none;padding:12px 22px;border-radius:4px">${esc(button.label)}</a></p>
-<p style="margin:24px 0 0;font-size:13px;color:#6b6b63">${footer}</p>
+${inner}
 </div></body></html>`;
+}
+
+export function emailHtml(lang, paragraphs, button, footer) {
+  return emailFrame(lang, `${paragraphs.map((p) => `<p style="margin:0 0 18px">${esc(p)}</p>`).join('')}
+<p style="margin:26px 0"><a href="${esc(button.href)}" style="display:inline-block;background:#1f3b2f;color:#f6f1e4;text-decoration:none;padding:12px 22px;border-radius:4px">${esc(button.label)}</a></p>
+<p style="margin:24px 0 0;font-size:13px;color:#6b6b63">${footer}</p>`);
 }
 
 export function confirmEmail({ lang, book, link }) {
@@ -248,7 +253,11 @@ export function makeMailer(env) {
       async send(msg) {
         const r = await fetch('https://api.resend.com/emails', {
           method: 'POST',
-          headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+          headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+            ...(msg.idempotencyKey ? { 'Idempotency-Key': msg.idempotencyKey } : {}),
+          },
           body: JSON.stringify({
             from: from.name ? `${from.name} <${from.email}>` : from.email,
             to: [msg.to],
@@ -584,6 +593,7 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
         // Erases the person completely (e.g. a data-deletion request), delivery log included.
         await db.batch([
           db.prepare('DELETE FROM waitlist_deliveries WHERE subscriber_id = ?').bind(sub.id),
+          db.prepare('DELETE FROM newsletter_deliveries WHERE subscriber_id = ?').bind(sub.id),
           db.prepare('DELETE FROM waitlist_subscribers WHERE id = ?').bind(sub.id),
         ]);
         return json({ ok: true });

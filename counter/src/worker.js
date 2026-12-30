@@ -20,10 +20,11 @@
 // Comments are held for approval — nothing a reader submits is ever publicly
 // visible before it is approved.
 //
-// Newsletter (khaledalam.net): /waitlist/* — see src/waitlist.js.
+// Newsletter (khaledalam.net): /waitlist/* — see src/waitlist.js. Writing and sending it: /newsletter/* — see src/newsletter.js.
 // Interest in the books (views, "where to buy" presses): /events — see src/events.js.
 
 import { handleWaitlist } from './waitlist.js';
+import { handleNewsletter } from './newsletter.js';
 import { handleEvents } from './events.js';
 import { notifyOwner } from './notify.js';
 
@@ -158,6 +159,9 @@ export default {
       // ---------- newsletter ----------
       const waitlist = await handleWaitlist(request, env, url, corsHeaders(origin), { notify });
       if (waitlist) return waitlist;
+
+      const newsletter = await handleNewsletter(request, env, url);
+      if (newsletter) return newsletter;
 
       // ---------- interest in the books ----------
       const events = await handleEvents(request, env, url, corsHeaders(origin));

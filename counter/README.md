@@ -155,7 +155,30 @@ The book form is gone from the website. Do not add its people to the newsletter:
 - Emails are trimmed, NFKC-normalized, lowercased, with RTL/zero-width marks stripped. One row per (list, email).
 - Spam: honeypot field `website` (accepted silently, never stored) and 5 attempts per IP per 10 minutes. IPs are stored only as salted hashes.
 - Each new signup alerts the owner by Slack and email (`src/notify.js`).
-- **There is no tool to write and send a newsletter yet.** Until there is, export the CSV of `active` people.
+
+### Writing and sending
+
+`src/newsletter.js`, used by the private dashboard. Every route needs `X-Newsletter-Token` (secret `NEWSLETTER_TOKEN`)
+or `X-Admin-Token`. No route takes an address or returns one.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/newsletter` | drafts and sent newsletters, people per language, whether mail works |
+| POST | `/newsletter/preview` | `{ lang, subject, body }`, the finished email; stores nothing |
+| POST | `/newsletter/save` | `{ id?, version?, lang, subject, body }`, a draft |
+| POST | `/newsletter/delete` | `{ id, version }`, a draft |
+| POST | `/newsletter/test` | `{ id, version }`, to `NOTIFY_EMAIL` only |
+| POST | `/newsletter/send` | `{ id, version, confirm: "send:<id>", retry? }`, a batch of 10; repeat until `done` |
+
+- It goes to `active` people on the `newsletter` list in one language, never to a book's list.
+- Only the exact version that was sent as a test can go out. After sending starts, the text cannot change.
+- Each person gets it once. At the mail service's limit (`429`) it pauses and can be continued. If there was no clear
+  answer for someone, they are marked `unknown` and not emailed again.
+
+```bash
+npx wrangler d1 execute blog-views --remote --file=waitlist-schema.sql   # once; safe to re-run
+npx wrangler secret put NEWSLETTER_TOKEN                                 # same value in the dashboard's .env.local
+```
 
 ### Mail
 

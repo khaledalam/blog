@@ -55,3 +55,29 @@ CREATE TABLE IF NOT EXISTS waitlist_deliveries (
   sent_at       INTEGER NOT NULL,
   PRIMARY KEY (campaign_id, subscriber_id)
 );
+
+-- Newsletters written in the private dashboard (src/newsletter.js). Only a draft can change.
+CREATE TABLE IF NOT EXISTS newsletter_issues (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  lang           TEXT    NOT NULL,           -- 'ar' | 'en': who gets it
+  subject        TEXT    NOT NULL,
+  body           TEXT    NOT NULL,           -- plain text with a little formatting
+  status         TEXT    NOT NULL,           -- 'draft' | 'sending' | 'sent'
+  version        INTEGER NOT NULL DEFAULT 1, -- grows with every save
+  tested_version INTEGER,                    -- the version last sent as a test; only that one can go out
+  created_at     INTEGER NOT NULL,
+  updated_at     INTEGER NOT NULL,
+  started_at     INTEGER,                    -- people who confirm after this do not get it
+  completed_at   INTEGER
+);
+
+-- The primary key means a subscriber can get a newsletter once.
+CREATE TABLE IF NOT EXISTS newsletter_deliveries (
+  issue_id      INTEGER NOT NULL,
+  subscriber_id INTEGER NOT NULL,
+  status        TEXT    NOT NULL,            -- 'sending' | 'sent' | 'failed' | 'unknown'
+  provider_id   TEXT,
+  error         TEXT,
+  sent_at       INTEGER NOT NULL,
+  PRIMARY KEY (issue_id, subscriber_id)
+);
