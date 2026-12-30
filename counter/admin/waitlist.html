@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Waitlist · Admin</title>
+<title>Newsletter · Admin</title>
 <style>
 :root {
   --bg: #f6f7f9; --panel: #fff; --fg: #1d2129; --muted: #6b7280; --line: #e6e8ec; --soft: #f1f3f6;
@@ -206,7 +206,7 @@ const state = {
 
 // ---------- api ----------
 async function api(path, opt = {}) {
-  const r = await fetch((path.startsWith('/store/') ? location.origin : API) + path, { ...opt, headers: { 'X-Admin-Token': state.token, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  const r = await fetch(API + path, { ...opt, headers: { 'X-Admin-Token': state.token, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
   if (r.status === 401) { signOut('That token was not accepted.'); throw new Error('unauthorized'); }
   return r;
 }
@@ -270,7 +270,7 @@ function modal({ title, text, body = '', wide, actions }) {
 // ---------- login ----------
 function renderLogin(err) {
   $('#app').innerHTML = `<div class="login"><form class="panel" id="lf">
-    <div class="logo"><i>📖</i> Book waitlist</div>
+    <div class="logo"><i>📖</i> Newsletter</div>
     <h1>Sign in</h1>
     <p>Paste the admin token (the Worker's <code>ADMIN_TOKEN</code> secret). It is kept in this browser only.</p>
     <label class="sr" for="tk">Admin token</label>
@@ -300,8 +300,8 @@ function renderShell() {
     : `<span class="badge warn" title="${esc(m.configError || 'MAIL_MODE is not live')}">Mail off · test mode</span>`;
   $('#app').innerHTML = `
   <header class="top"><div class="top-in">
-    <div class="logo"><i>📖</i> Book waitlist</div>
-    ${books.length > 1 ? `<select id="book" aria-label="Book">${books.map((b) => `<option value="${esc(b)}"${b === state.book ? ' selected' : ''}>${esc(state.stats.books[b].title.en || b)}</option>`).join('')}</select>`
+    <div class="logo"><i>📖</i> Newsletter</div>
+    ${books.length > 1 ? `<select id="book" aria-label="List">${books.map((b) => `<option value="${esc(b)}"${b === state.book ? ' selected' : ''}>${esc(state.stats.books[b].newsletter ? 'Newsletter' : 'Book: ' + (state.stats.books[b].title.en || b))}</option>`).join('')}</select>`
       : `<span class="muted">${esc(state.stats.books[state.book].title.en)} · <span lang="ar">${esc(state.stats.books[state.book].title.ar)}</span></span>`}
     <span class="grow"></span>
     ${mail}
@@ -323,9 +323,7 @@ function renderShell() {
       </div>
       <div id="table"></div>
     </section>
-    <section class="panel" id="orders"><div class="panel-h"><h2>Orders</h2><span class="sub" id="ordsub">ebook sales through Stripe</span><span class="grow"></span><span id="salebadge"></span></div>
-      <div id="ordbody"><div class="empty">Loading…</div></div></section>
-    <section class="panel"><div class="panel-h"><h2>Launch announcement</h2><span class="sub">sent once per edition, to active subscribers only</span></div>
+    <section class="panel"${state.stats.books[state.book].newsletter ? ' hidden' : ''}><div class="panel-h"><h2>Launch announcement</h2><span class="sub">sent once per edition, to active subscribers only</span></div>
       <div class="panel-b" id="launch"></div></section>
   </main>`;
   $('#fl').value = state.lang; $('#fs').value = state.status; $('#so2').value = state.sort;
@@ -338,69 +336,7 @@ function renderShell() {
   $('#fl').onchange = (e) => { state.lang = e.target.value; state.page = 1; loadList(); };
   $('#fs').onchange = (e) => { state.status = e.target.value; state.page = 1; loadList(); };
   $('#so2').onchange = (e) => { state.sort = e.target.value; state.page = 1; loadList(); };
-  renderStats(); renderChart(); renderLaunch(); loadList(); loadOrders();
-}
-
-// ---------- orders ----------
-function money(amount, currency) {
-  if (amount == null || !currency) return '—';
-  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100); }
-  catch { return (amount / 100).toFixed(2) + ' ' + currency.toUpperCase(); }
-}
-async function loadOrders() {
-  try { state.orders = await apiJson('/store/admin/orders'); }
-  catch (e) { if (e.message !== 'unauthorized') $('#ordbody').innerHTML = `<div class="empty"><b>Could not load orders</b>${esc(e.message)}</div>`; return; }
-  renderOrders();
-}
-function renderOrders() {
-  const d = state.orders;
-  const sale = d.sale;
-  const mine = d.orders.filter((o) => o.book === state.book);
-  const priced = sale.editions.filter((e) => e.book === state.book && e.price);
-  $('#salebadge').innerHTML = !sale.ready ? '<span class="badge warn">Not set up</span>'
-    : priced.length ? `<span class="badge ${sale.testMode ? 'info' : 'ok'}">${sale.testMode ? 'Stripe test mode' : 'On sale'}</span>` : '<span class="badge">No price set</span>';
-  const setup = [];
-  if (sale.missing.length) setup.push(`Set the Worker secret${sale.missing.length > 1 ? 's' : ''} ${sale.missing.map((m) => `<code>${esc(m)}</code>`).join(' and ')}.`);
-  for (const e of sale.editions.filter((e) => e.book === state.book && !e.price)) setup.push(`${esc(LANG[e.lang])} edition is not on sale: set <code>${esc(e.priceEnv)}</code> to its Stripe Price ID.`);
-  if (!d.mail.live) setup.push('Mail is in test mode, so buyers would not get their download email.');
-  const paid = mine.filter((o) => o.status === 'paid');
-  const totals = {};
-  for (const o of paid) if (o.currency) totals[o.currency] = (totals[o.currency] || 0) + (o.amount || 0);
-  const revenue = Object.entries(totals).map(([c, a]) => money(a, c)).join(' + ') || money(0, 'usd');
-  $('#ordsub').textContent = `${paid.length} paid · ${revenue}`;
-  const rows = mine.map((o) => {
-    const st = o.status === 'paid' ? '<span class="badge ok">Paid</span>' : '<span class="badge bad">Refunded</span>';
-    const mail = o.email_error ? `<span class="badge bad" title="${esc(o.email_error)}">Email failed</span>` : o.email_sent_at ? `<span class="muted small" title="${esc(fmtDate(o.email_sent_at))}">emailed ${esc(ago(o.email_sent_at))}</span>` : '<span class="muted small">not emailed</span>';
-    return `<tr data-o="${o.id}">
-      <td><div class="email"><span class="avatar" style="background:hsl(${hue(o.email)} 45% 45%)" aria-hidden="true">${esc(o.email[0])}</span><span class="addr" title="${esc(o.email)}">${esc(o.email)}</span></div></td>
-      <td data-l="Edition"><span class="chip">${esc(o.lang)}</span></td>
-      <td data-l="Amount"><b>${esc(money(o.amount, o.currency))}</b></td>
-      <td data-l="Status">${st}<div>${mail}</div></td>
-      <td data-l="Downloads">${o.downloads} / ${d.maxDownloads}${o.last_download_at ? `<div class="muted small">${esc(ago(o.last_download_at))}</div>` : ''}</td>
-      <td data-l="Bought"><span title="${esc(fmtDate(o.created_at))}">${esc(ago(o.created_at))}</span></td>
-      <td class="act">${o.payment_intent ? `<a class="btn ghost small" href="https://dashboard.stripe.com/${sale.testMode ? 'test/' : ''}payments/${encodeURIComponent(o.payment_intent)}" target="_blank" rel="noopener noreferrer">Stripe ↗</a>` : ''}
-        ${o.status === 'paid' ? `<button class="btn ghost small" data-oa="resend">Resend</button><button class="btn ghost small" data-oa="reset" ${o.downloads ? '' : 'disabled'}>Reset</button>` : ''}</td></tr>`;
-  }).join('');
-  $('#ordbody').innerHTML =
-    (setup.length ? `<div class="panel-b"><div class="note"><div><b>To start selling:</b><ul style="margin:6px 0 0;padding-left:18px">${setup.map((x) => `<li>${x}</li>`).join('')}</ul></div></div></div>` : '') +
-    (mine.length ? `<table><thead><tr><th>Buyer</th><th>Edition</th><th>Amount</th><th>Status</th><th>Downloads</th><th>Bought</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table>`
-      : '<div class="empty"><b>No orders yet</b>Paid orders appear here as soon as Stripe confirms them.</div>');
-  $('#ordbody').querySelectorAll('[data-oa]').forEach((b) => b.onclick = async () => {
-    const id = +b.closest('tr').dataset.o;
-    const o = mine.find((x) => x.id === id);
-    const reset = b.dataset.oa === 'reset';
-    const ok = await modal({
-      title: reset ? 'Reset download count?' : 'Resend download email?',
-      text: reset ? `Gives <b>${esc(o.email)}</b> ${d.maxDownloads} downloads again with the same link.` : `Emails the download link to <b>${esc(o.email)}</b> again.`,
-      actions: [{ label: 'Cancel', value: false }, { label: reset ? 'Reset' : 'Send email', cls: 'primary', value: true }],
-    });
-    if (!ok) return;
-    try {
-      await apiJson('/store/admin/order', { method: 'POST', body: JSON.stringify({ id, action: b.dataset.oa }) });
-      toast(reset ? 'Download count reset' : 'Download email sent');
-      loadOrders();
-    } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
-  });
+  renderStats(); renderChart(); renderLaunch(); loadList();
 }
 
 function renderStats() {
@@ -408,7 +344,7 @@ function renderStats() {
   const card = (k, color, v, s) => `<div class="panel stat"><div class="k"><i style="background:${color}"></i>${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   $('#stats').innerHTML =
     card('Total signups', 'var(--muted)', countOf({}), split({})) +
-    card('Active', 'var(--ok)', countOf({ status: 'active' }), 'will get the announcement') +
+    card('Active', 'var(--ok)', countOf({ status: 'active' }), 'confirmed and subscribed') +
     card('Pending confirmation', 'var(--warn)', countOf({ status: 'pending' }), 'haven’t clicked the email link') +
     card('Unsubscribed', 'var(--bad)', countOf({ status: 'unsubscribed' }), 'never emailed again');
 }
@@ -446,7 +382,7 @@ function renderList() {
   const filtered = state.q || state.lang || state.status;
   $('#subcount').textContent = total + (filtered ? ' matching' : ' total');
   if (!rows.length) {
-    $('#table').innerHTML = `<div class="empty"><b>${filtered ? 'No subscribers match' : 'No subscribers yet'}</b>${filtered ? 'Try clearing the search or filters.' : 'Signups from the book page appear here.'}</div>`;
+    $('#table').innerHTML = `<div class="empty"><b>${filtered ? 'No subscribers match' : 'No subscribers yet'}</b>${filtered ? 'Try clearing the search or filters.' : 'New signups appear here.'}</div>`;
     return;
   }
   const pages = Math.max(1, Math.ceil(total / per));
@@ -509,7 +445,7 @@ async function act(action, r) {
   }
   const conf = {
     resend: { title: 'Resend confirmation email?', text: `Sends the “confirm your email” message to <b>${esc(r.email)}</b> again.`, label: 'Send email', cls: 'primary' },
-    unsubscribe: { title: 'Unsubscribe this person?', text: `<b>${esc(r.email)}</b> will not get the launch announcement. They can sign up again themselves.`, label: 'Unsubscribe', cls: 'danger' },
+    unsubscribe: { title: 'Unsubscribe this person?', text: `<b>${esc(r.email)}</b> will not get any more emails. They can sign up again themselves.`, label: 'Unsubscribe', cls: 'danger' },
     delete: { title: 'Delete permanently?', text: `Removes <b>${esc(r.email)}</b> and their history completely. Use this for data-deletion requests. This can’t be undone.`, label: 'Delete', cls: 'danger' },
   }[action];
   const ok = await modal({ title: conf.title, text: conf.text, actions: [{ label: 'Cancel', value: false }, { label: conf.label, cls: conf.cls, value: true }] });
@@ -527,7 +463,7 @@ async function exportCsv() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(await r.blob());
-    a.download = `${state.book}-waitlist-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${state.book}-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   } catch (e) { if (e.message !== 'unauthorized') toast('Export failed: ' + e.message, true); }
@@ -608,7 +544,7 @@ async function send(lang) {
 async function refresh(manual) {
   try {
     state.stats = await apiJson('/stats');
-    renderStats(); renderChart(); renderLaunch(); await Promise.all([loadList(), loadOrders()]);
+    renderStats(); renderChart(); renderLaunch(); await loadList();
     if (manual) toast('Up to date');
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
 }

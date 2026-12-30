@@ -20,11 +20,11 @@
 // Comments are held for approval — nothing a reader submits is ever publicly
 // visible before it is approved.
 //
-// Book waitlist (khaledalam.net/books/*): /waitlist/* — see src/waitlist.js.
-// Book sales through Stripe Checkout: /store/* — see src/store.js.
+// Newsletter (khaledalam.net): /waitlist/* — see src/waitlist.js.
+// Interest in the books (views, "where to buy" presses): /events — see src/events.js.
 
 import { handleWaitlist } from './waitlist.js';
-import { handleStore } from './store.js';
+import { handleEvents } from './events.js';
 import { notifyOwner } from './notify.js';
 
 const ALLOW = new Set([
@@ -155,13 +155,13 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers });
 
     try {
-      // ---------- book waitlist ----------
+      // ---------- newsletter ----------
       const waitlist = await handleWaitlist(request, env, url, corsHeaders(origin), { notify });
       if (waitlist) return waitlist;
 
-      // ---------- book sales (Stripe) ----------
-      const store = await handleStore(request, env, url, corsHeaders(origin), { notify });
-      if (store) return store;
+      // ---------- interest in the books ----------
+      const events = await handleEvents(request, env, url, corsHeaders(origin));
+      if (events) return events;
 
       // ---------- admin ----------
       if (url.pathname === '/admin') {

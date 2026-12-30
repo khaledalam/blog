@@ -1,6 +1,5 @@
 // Owner alerts: a Slack message and an email to the site owner when someone
-// joins a waitlist or buys a book, and when the store hits a problem that
-// needs a person (a buyer who paid but got no email, a failed checkout, ...).
+// joins the newsletter.
 //
 // Secrets (each channel is off until its secret is set):
 //   SLACK_BOT_TOKEN + SLACK_CHANNEL   Slack bot token (chat:write) and channel id;
@@ -9,66 +8,28 @@
 //   NOTIFY_EMAIL        address that receives alert emails (sent with the waitlist mailer)
 //
 // Alerts never throw and never block the visitor: handlers hand the promise to
-// ctx.waitUntil, so a slow or failing Slack/mail call cannot break a signup or
-// a checkout.
+// ctx.waitUntil, so a slow or failing Slack/mail call cannot break a signup.
 
 import { BOOKS, esc, makeMailer } from './waitlist.js';
 
 const LANG_NAME = { ar: 'Arabic', en: 'English' };
 
-function money(amount, currency) {
-  if (amount == null || !currency) return '';
-  try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100);
-  } catch {
-    return `${(amount / 100).toFixed(2)} ${currency.toUpperCase()}`;
-  }
-}
-
 const bookTitle = (book, lang) => BOOKS[book]?.title?.[lang] || BOOKS[book]?.title?.en || book;
 
 // Builds the alert text for an event. Exported for tests.
 export function alertFor(event) {
-  const edition = `${bookTitle(event.book, event.lang)} (${LANG_NAME[event.lang] || event.lang})`;
-  if (event.kind === 'problem') {
-    return {
-      subject: `Store problem: ${event.what}`,
-      lines: [
-        ['What', event.what],
-        ...(event.book ? [['Book', edition]] : []),
-        ...(event.email ? [['Buyer', event.email]] : []),
-        ['Error', String(event.error || 'unknown').slice(0, 300)],
-        ...(event.sessionId ? [['Stripe session', event.sessionId]] : []),
-        ['Action', event.action || 'Check the Worker logs.'],
-      ],
-      emoji: ':x:',
-      title: 'Store problem',
-    };
-  }
-  if (event.kind === 'purchase') {
-    const price = money(event.amount, event.currency);
-    return {
-      subject: `New sale: ${edition}${price ? ' · ' + price : ''}`,
-      lines: [
-        ['Book', edition],
-        ['Buyer', event.email],
-        ['Amount', price || 'unknown'],
-        ['Stripe session', event.sessionId],
-      ],
-      emoji: ':moneybag:',
-      title: 'New book sale',
-    };
-  }
+  const list = `${bookTitle(event.book, event.lang)} (${LANG_NAME[event.lang] || event.lang})`;
+  const what = BOOKS[event.book]?.newsletter ? 'newsletter' : 'book list';
   return {
-    subject: `New waitlist signup: ${edition}`,
+    subject: `New ${what} signup: ${list}`,
     lines: [
-      ['Book', edition],
+      ['List', list],
       ['Email', event.email],
       ['Status', event.status === 'pending' ? 'pending (confirmation email sent)' : event.status],
       ['From', event.source || 'unknown'],
     ],
     emoji: ':envelope_with_arrow:',
-    title: event.resubscribed ? 'Waitlist signup (came back)' : 'New waitlist signup',
+    title: event.resubscribed ? `Back on the ${what}` : `New ${what} signup`,
   };
 }
 

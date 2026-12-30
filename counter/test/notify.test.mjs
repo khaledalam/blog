@@ -12,27 +12,27 @@ function fakeMailer(ok = true) {
   const sent = [];
   return { live: true, sent, async send(m) { sent.push(m); return ok ? { ok: true } : { ok: false, error: 'boom' }; } };
 }
-const sale = { kind: 'purchase', book: 'freedom', lang: 'ar', email: 'buyer@example.com', amount: 1500, currency: 'usd', sessionId: 'cs_1' };
+const news = { kind: 'signup', book: 'newsletter', lang: 'ar', email: 'reader2@example.com', status: 'active', source: 'https://khaledalam.net/ar/' };
 const signup = { kind: 'signup', book: 'freedom', lang: 'en', email: 'reader@example.com', status: 'pending', source: 'https://khaledalam.net/en/books/freedom/' };
 
-test('alert text names the edition, the person and the price', () => {
-  const a = alertFor(sale);
-  assert.match(a.subject, /New sale: لا تكن عبداً لشيء \(Arabic\) · \$15\.00/);
-  assert.ok(a.lines.some(([k, v]) => k === 'Buyer' && v === 'buyer@example.com'));
+test('alert text names the list and the person', () => {
+  const a = alertFor(news);
+  assert.match(a.subject, /New newsletter signup: النشرة البريدية \(Arabic\)/);
+  assert.ok(a.lines.some(([k, v]) => k === 'Email' && v === 'reader2@example.com'));
   const b = alertFor(signup);
-  assert.match(b.subject, /New waitlist signup: Do Not Be a Slave to Anything \(English\)/);
+  assert.match(b.subject, /New book list signup: Do Not Be a Slave to Anything \(English\)/);
   assert.ok(b.lines.some(([, v]) => /pending/.test(v)));
 });
 
 test('sends to Slack and email when both are configured', async () => {
   const f = fakeFetch();
   const m = fakeMailer();
-  const r = await notifyOwner({ SLACK_WEBHOOK_URL: HOOK, NOTIFY_EMAIL: 'owner@example.com' }, sale, { fetcher: f.fetch, mailer: m });
+  const r = await notifyOwner({ SLACK_WEBHOOK_URL: HOOK, NOTIFY_EMAIL: 'owner@example.com' }, news, { fetcher: f.fetch, mailer: m });
   assert.deepEqual(r, { slack: 'sent', email: 'sent' });
   assert.equal(f.calls[0].u, HOOK);
-  assert.match(f.calls[0].body.text, /New book sale[\s\S]*buyer@example\.com[\s\S]*\$15\.00/);
+  assert.match(f.calls[0].body.text, /New newsletter signup[\s\S]*reader2@example\.com/);
   assert.equal(m.sent[0].to, 'owner@example.com');
-  assert.match(m.sent[0].html, /buyer@example\.com/);
+  assert.match(m.sent[0].html, /reader2@example\.com/);
 });
 
 test('each channel is off without its secret', async () => {
@@ -59,21 +59,10 @@ test('alert email escapes what visitors typed', async () => {
 test('bot token posts to the channel with chat.postMessage, and reads Slack’s ok:false', async () => {
   const env = { SLACK_BOT_TOKEN: 'xoxb-test', SLACK_CHANNEL: 'C123' };
   const f = fakeFetch(200, JSON.stringify({ ok: true }));
-  assert.deepEqual(await notifyOwner(env, sale, { fetcher: f.fetch, mailer: fakeMailer() }), { slack: 'sent', email: 'off' });
+  assert.deepEqual(await notifyOwner(env, news, { fetcher: f.fetch, mailer: fakeMailer() }), { slack: 'sent', email: 'off' });
   assert.equal(f.calls[0].u, 'https://slack.com/api/chat.postMessage');
   assert.equal(f.calls[0].init.headers.Authorization, 'Bearer xoxb-test');
   assert.equal(f.calls[0].body.channel, 'C123');
   const bad = fakeFetch(200, JSON.stringify({ ok: false, error: 'not_in_channel' }));
-  assert.deepEqual(await notifyOwner(env, sale, { fetcher: bad.fetch, mailer: fakeMailer() }), { slack: 'failed', email: 'off' });
-});
-
-test('problem alerts say what broke and what to do', () => {
-  const a = alertFor({ kind: 'problem', what: 'Download email not sent', book: 'freedom', lang: 'ar', email: 'b@x.com', error: 'down', action: 'Resend it.' });
-  assert.equal(a.subject, 'Store problem: Download email not sent');
-  assert.equal(a.emoji, ':x:');
-  const keys = Object.fromEntries(a.lines);
-  assert.equal(keys.Buyer, 'b@x.com');
-  assert.equal(keys.Error, 'down');
-  assert.equal(keys.Action, 'Resend it.');
-  assert.ok(!('Stripe session' in keys), 'empty fields are left out');
+  assert.deepEqual(await notifyOwner(env, news, { fetcher: bad.fetch, mailer: fakeMailer() }), { slack: 'failed', email: 'off' });
 });

@@ -1,5 +1,5 @@
 import { ADMIN_HTML } from './waitlist-admin.js';
-// Book waitlist for khaledalam.net/books/* — runs inside the blog-views Worker,
+// Newsletter for khaledalam.net, and the older list of people waiting for a book. It runs inside the blog-views Worker,
 // stores in the same D1 database. Schema: ../waitlist-schema.sql.
 //
 // Public:
@@ -10,7 +10,8 @@ import { ADMIN_HTML } from './waitlist-admin.js';
 //   POST /waitlist/unsubscribe?t=TOKEN  unsubscribe (also the RFC 8058 one-click target)
 // Admin (X-Admin-Token = the ADMIN_TOKEN secret):
 //   GET  /waitlist/admin                admin page (noindex)
-//   GET  /waitlist/admin/stats          counts per book / language / status
+//   (paths keep the name /waitlist/ because emails already sent link to them)
+//   GET  /waitlist/admin/stats          counts per list / language / status
 //   GET  /waitlist/admin/export.csv     ?book=freedom  CSV download
 //   POST /waitlist/admin/launch         { book, lang, confirm: "<book>:<lang>" }  launch announcement
 //
@@ -19,8 +20,15 @@ import { ADMIN_HTML } from './waitlist-admin.js';
 // There is deliberately no endpoint that takes an address or message from the
 // caller and sends it: every email is a fixed template sent to stored subscribers.
 
-// Books the waitlist accepts. Mirrors _books/books.json in the khaledalam.github.io repo.
+// The lists. 'newsletter' is the general one on the homepage. A book has its own list of people who asked to
+// hear about that book only: its form is gone from the website, but they can still get its launch email.
 export const BOOKS = {
+  newsletter: {
+    newsletter: true,
+    langs: ['ar', 'en'],
+    title: { ar: 'النشرة البريدية', en: 'Newsletter' },
+    url: { ar: 'https://khaledalam.net/ar/', en: 'https://khaledalam.net/' },
+  },
   freedom: {
     langs: ['ar', 'en'],
     title: { ar: 'لا تكن عبداً لشيء', en: 'Do Not Be a Slave to Anything' },
@@ -44,7 +52,7 @@ export function normalizeEmail(raw) {
 }
 
 // The WHATWG <input type=email> rule, plus a dot in the domain and length limits.
-// The client uses the same expression (books/waitlist.js in the site repo).
+// The client uses the same expression (newsletter.js in the site repo).
 const EMAIL_RE =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
@@ -144,6 +152,31 @@ const COPY = {
   },
 };
 
+// The newsletter's own wording. Everything else is shared with the book lists.
+const NEWSLETTER_COPY = {
+  ar: {
+    confirmSubject: () => 'أكّد اشتراكك في نشرة خالد علام',
+    confirmBody: () => 'شكراً لاشتراكك. اضغط الزر لتأكيد بريدك الإلكتروني، وستصلك أخبار كتبي ومقالاتي ومشاريعي.',
+    pageConfirmTitle: 'تأكيد الاشتراك',
+    pageConfirmAsk: () => 'اضغط لتأكيد اشتراكك في نشرة خالد علام.',
+    pageConfirmDone: 'تم تأكيد اشتراكك. شكراً لك.',
+    pageUnsubAsk: () => 'هل تريد إلغاء اشتراكك في نشرة خالد علام؟',
+    pageUnsubDone: 'تم إلغاء اشتراكك، ولن تصلك رسائل أخرى من النشرة.',
+    back: 'العودة إلى الموقع',
+  },
+  en: {
+    confirmSubject: () => 'Confirm your subscription to Khaled Alam’s newsletter',
+    confirmBody: () => 'Thanks for signing up. Confirm your email address to get news about my books, articles and projects.',
+    pageConfirmTitle: 'Confirm your subscription',
+    pageConfirmAsk: () => 'Confirm that you want to get Khaled Alam’s newsletter.',
+    pageConfirmDone: 'Your subscription is confirmed. Thank you.',
+    pageUnsubAsk: () => 'Unsubscribe from Khaled Alam’s newsletter?',
+    pageUnsubDone: 'You are unsubscribed and will not get this newsletter again.',
+    back: 'Back to the website',
+  },
+};
+const copyFor = (lang, book) => (BOOKS[book]?.newsletter ? { ...COPY[lang], ...NEWSLETTER_COPY[lang] } : COPY[lang]);
+
 export function emailHtml(lang, paragraphs, button, footer) {
   const c = COPY[lang];
   return `<!doctype html><html lang="${lang}" dir="${c.dir}"><body style="margin:0;background:#f6f1e4;padding:32px 16px">
@@ -157,7 +190,7 @@ ${paragraphs.map((p) => `<p style="margin:0 0 18px">${esc(p)}</p>`).join('')}
 }
 
 export function confirmEmail({ lang, book, link }) {
-  const c = COPY[lang];
+  const c = copyFor(lang, book);
   const t = BOOKS[book].title[lang];
   return {
     subject: c.confirmSubject(t),
@@ -279,7 +312,7 @@ a{color:#1f3b2f}
 
 function tokenPage(sub, kind, done) {
   const lang = COPY[sub.lang] ? sub.lang : 'ar';
-  const c = COPY[lang];
+  const c = copyFor(lang, sub.book);
   const t = BOOKS[sub.book]?.title[lang] || '';
   const back = BOOKS[sub.book]?.url[lang];
   const title = kind === 'confirm' ? c.pageConfirmTitle : c.unsubscribe;
@@ -330,7 +363,7 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
     // No-JS form posts get sent back to the page with the result in the hash.
     const reply = (obj, status = 200) => {
       if (!isForm) return json(obj, status);
-      const back = cleanSource(p.source) || 'https://khaledalam.net/books/';
+      const back = cleanSource(p.source) || 'https://khaledalam.net/';
       return Response.redirect(`${back}#${obj.ok ? 'subscribed-' + obj.status : 'error-' + obj.error}`, 303);
     };
 
@@ -505,7 +538,7 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
         headers: {
           ...cors,
           'Content-Type': 'text/csv; charset=utf-8',
-          'Content-Disposition': `attachment; filename="${book}-waitlist.csv"`,
+          'Content-Disposition': `attachment; filename="${book}-subscribers.csv"`,
           'Cache-Control': 'no-store',
         },
       });
@@ -573,7 +606,7 @@ export async function handleWaitlist(request, env, url, cors, opts = {}) {
       try { p = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
       const book = String(p.book ?? '');
       const lang = String(p.lang ?? '');
-      if (!BOOKS[book] || !COPY[lang] || !BOOKS[book].url[lang]) return json({ error: 'unknown book or language' }, 400);
+      if (!BOOKS[book] || BOOKS[book].newsletter || !COPY[lang] || !BOOKS[book].url[lang]) return json({ error: 'unknown book or language' }, 400);
 
       const pendingSql = `FROM waitlist_subscribers s
         LEFT JOIN waitlist_deliveries d ON d.subscriber_id = s.id AND d.campaign_id = ?

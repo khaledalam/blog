@@ -310,7 +310,7 @@ test('admin page is current with admin/waitlist.html and locked down', async () 
   assert.equal(r.status, 200);
   assert.match(r.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
   assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
-  assert.match(await r.text(), /Book waitlist/);
+  assert.match(await r.text(), /Newsletter/);
 });
 
 test('admin subscriber list: token, filters, search, paging', async () => {
@@ -374,4 +374,37 @@ test('owner alert: one per new or returning signup, none for duplicates', async 
   );
   await call('/waitlist/subscribe', { method: 'POST', body: { ...body, website: 'spam' }, ip: '10.9.0.3', notify });
   assert.equal(alerts.length, 1, 'honeypot hits do not alert');
+});
+
+// ---------- newsletter ----------
+
+test('newsletter: its own list, its own wording, and no book launch email', async () => {
+  const m = fakeMailer(true);
+  const body = { email: 'news@example.com', book: 'newsletter', lang: 'en', consent: true, source: 'https://khaledalam.net/es/' };
+  const r = await call('/waitlist/subscribe', { method: 'POST', body, mailer: m });
+  assert.deepEqual(await r.json(), { ok: true, status: 'pending' });
+  assert.match(m.sent[0].subject, /newsletter/);
+  assert.doesNotMatch(m.sent[0].text + m.sent[0].html, /Do Not Be a Slave|the book is/);
+  const s = await row('news@example.com');
+  assert.equal(s.book, 'newsletter');
+  assert.equal(s.source_url, 'https://khaledalam.net/es/');
+  assert.match(await (await call(`/waitlist/confirm?t=${s.token}`)).text(), /Khaled Alam’s newsletter/);
+  assert.match(await (await call(`/waitlist/confirm?t=${s.token}`, { method: 'POST' })).text(), /confirmed/);
+  assert.equal((await row('news@example.com')).status, 'active');
+  assert.match(await (await call(`/waitlist/unsubscribe?t=${s.token}`)).text(), /Unsubscribe from Khaled/);
+
+  const launch = await call('/waitlist/admin/launch', { method: 'POST', admin: ADMIN, mailer: m, body: { book: 'newsletter', lang: 'en', confirm: 'newsletter:en' } });
+  assert.equal(launch.status, 400);
+  assert.equal(m.sent.length, 1);
+
+  const ar = await call('/waitlist/subscribe', { method: 'POST', body: { ...body, email: 'nashra@example.com', lang: 'ar' }, mailer: m });
+  assert.equal(ar.status, 200);
+  assert.match(m.sent[1].subject, /نشرة خالد علام/);
+});
+
+test('one person can be on the newsletter and on a book list', async () => {
+  await call('/waitlist/subscribe', { method: 'POST', body: sub('both@example.com') });
+  await call('/waitlist/subscribe', { method: 'POST', body: sub('both@example.com', { book: 'newsletter' }) });
+  const { results } = await db.prepare("SELECT book FROM waitlist_subscribers WHERE email = 'both@example.com' ORDER BY book").all();
+  assert.deepEqual(results.map((x) => x.book), ['freedom', 'newsletter']);
 });
