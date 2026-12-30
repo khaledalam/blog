@@ -2,8 +2,8 @@
  "of": 19,
  "lang": "ru",
  "title": "Как исправить «Service not available because of maintenance activities, please try again after some time»",
- "seoTitle": "Ошибка входа в Apple Developer Portal: как исправить",
- "description": "Как исправить «Service not available because of maintenance activities» при npx eas submit -p ios, когда не проходит вход в Apple Developer Portal.",
+ "seoTitle": "Authentication with Apple Developer Portal failed: решение",
+ "description": "«Service not available because of maintenance activities» в eas submit? Apple редко бывает недоступна. Обновите EAS CLI и примите ожидающее соглашение.",
  "heroAlt": "Как исправить «Service not available because of maintenance activities, please try again after some time»",
  "keep": [
   5,

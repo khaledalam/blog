@@ -2,8 +2,8 @@
  "of": 19,
  "lang": "ur",
  "title": "\"Service not available because of maintenance activities, please try again after some time\" کیسے ٹھیک کریں",
- "seoTitle": "Apple Developer Portal میں لاگ ان ناکام: حل",
- "description": "npx eas submit -p ios چلانے پر Apple Developer Portal میں لاگ ان ناکام ہو اور \"Service not available because of maintenance activities\" دکھے تو یہ رہا حل۔",
+ "seoTitle": "Authentication with Apple Developer Portal failed: حل",
+ "description": "eas submit میں \"Service not available because of maintenance activities\"؟ Apple شاذ و نادر ہی بند ہوتا ہے۔ EAS CLI اپ ڈیٹ کریں اور زیر التوا معاہدہ قبول کریں۔",
  "heroAlt": "\"Service not available because of maintenance activities, please try again after some time\" کیسے ٹھیک کریں",
  "keep": [
   5,

@@ -3,17 +3,19 @@ import Base from '../layouts/Base.astro';
 import { SITE, PERSON, COUNTER_URL } from '../config';
 import LangMenu from './LangMenu.astro';
 import { allPosts, postLangs, url } from '../lib/posts.mjs';
-import { ui, fmtDate, LANGS, TOPICS, topicsOf, labelOf } from '../lib/ui.mjs';
+import { ui, fmtDate, LANGS, TOPICS, topicsOf, topicPath, topicText, labelOf } from '../lib/ui.mjs';
 
-// The post list, shared by / (English) and /<lang>/: every post that exists in the language, newest first.
-interface Props { lang?: string }
-const { lang = 'en' } = Astro.props;
+// The post list, shared by / (English), /<lang>/ and the topic pages: every post that exists in the language, newest first.
+interface Props { lang?: string; topic?: keyof typeof TOPICS }
+const { lang = 'en', topic } = Astro.props;
 const t = ui(lang);
-const posts = allPosts.filter(p => p.lang === lang)
+const posts = allPosts.filter(p => p.lang === lang && (!topic || topicsOf(p.categories).includes(topic)))
   .slice()
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 const home = url(SITE.url, t.home);
-const alternates = postLangs.map((l: string) => ({ lang: l, path: LANGS[l].path }));
+const text = topic ? topicText(topic, lang) : null;
+const page = topic ? url(SITE.url, topicPath(topic, lang)) : home;
+const alternates = postLangs.map((l: string) => ({ lang: l, path: topic ? topicPath(topic, l) : LANGS[l].path }));
 
 import { webp } from '../lib/images';
 
@@ -29,14 +31,24 @@ const items = posts.map(p => ({
   lang: p.lang,
   thumb: p.hero ? webp(p.hero, true) ?? p.hero : null,
   large: p.hero ? webp(p.hero) ?? p.hero : null,
+  mid: p.hero ? webp(p.hero, 'mid') : null,
   heroAlt: p.heroAlt ?? '',
-  topics: topicsOf(p.categories),
   label: labelOf(p.categories, t),
 }));
 const fmt = (d: string) => fmtDate(d, lang);
 
 const jsonLd = [
-  {
+  text ? {
+    '@type': 'CollectionPage',
+    '@id': `${page}#webpage`,
+    url: page,
+    name: text.title,
+    description: text.description,
+    isPartOf: { '@id': `${SITE.url}/#website` },
+    author: { '@id': PERSON['@id'] },
+    mainEntity: { '@id': `${page}#posts` },
+    inLanguage: LANGS[lang].tag,
+  } : {
     '@type': 'Blog',
     '@id': `${home}#blog`,
     url: home,
@@ -49,7 +61,7 @@ const jsonLd = [
   },
   {
     '@type': 'ItemList',
-    '@id': `${home}#posts`,
+    '@id': `${page}#posts`,
     numberOfItems: items.length,
     itemListElement: items.map((p, i) => ({
       '@type': 'ListItem',
@@ -58,26 +70,35 @@ const jsonLd = [
       name: p.title,
     })),
   },
+  ...(text ? [{
+    '@type': 'BreadcrumbList',
+    '@id': `${page}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.homeLink, item: t.aboutUrl },
+      { '@type': 'ListItem', position: 2, name: t.blog, item: home },
+      { '@type': 'ListItem', position: 3, name: t.topics[topic!], item: page },
+    ],
+  }] : []),
 ];
 ---
-<Base title={t.homeTitle} description={t.description} jsonLd={jsonLd} home lang={lang}
-  canonical={home} alternates={alternates}>
+<Base title={text ? `${text.title} | ${t.siteTitle}` : t.homeTitle} description={text ? text.description : t.description} jsonLd={jsonLd} home lang={lang}
+  canonical={page} alternates={alternates}>
   <div class="index-head">
-    <h1 class="page-title">{t.blog}</h1>
+    <h1 class="page-title">{text ? text.title : t.blog}</h1>
     <LangMenu lang={lang} alternates={alternates} />
   </div>
-  <p class="bio">{t.bio(items.length)}</p>
+  <p class="bio">{text ? text.description : t.bio(items.length)}</p>
   <ul class="topics" aria-label={t.filter}>
-    <li><button type="button" data-topic="" aria-pressed="true">{t.topics['']}</button></li>
-    {Object.keys(TOPICS).map(k => <li><button type="button" data-topic={k} aria-pressed="false">{t.topics[k]}</button></li>)}
+    <li><a href={t.home} aria-current={topic ? undefined : 'page'}>{t.topics['']}</a></li>
+    {Object.keys(TOPICS).map(k => <li><a href={topicPath(k, lang)} aria-current={k === topic ? 'page' : undefined}>{t.topics[k]}</a></li>)}
   </ul>
   <ul class="post-list">
     {items.map((p, i) => (
-      <li data-topics={p.topics.join('|')}>
+      <li>
         <article class="project">
           {p.thumb
             ? <a class="media" href={p.path} tabindex="-1" aria-hidden="true">
-                <img src={p.thumb} srcset={p.thumb !== p.large ? `${p.thumb} 480w, ${p.large} 1440w` : undefined}
+                <img src={p.thumb} srcset={p.thumb !== p.large ? `${p.thumb} 480w, ${p.mid ? `${p.mid} 800w, ` : ''}${p.large} 1440w` : undefined}
                   sizes="(max-width: 760px) 100vw, 320px" alt={p.heroAlt} width="1200" height="630"
                   loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
               </a>
@@ -99,17 +120,6 @@ const jsonLd = [
       </li>
     ))}
   </ul>
-  <script is:inline>
-    // Topic filter: purely client-side; every post stays in the HTML for crawlers.
-    document.querySelector('.topics').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      for (const x of document.querySelectorAll('.topics button')) x.setAttribute('aria-pressed', String(x === b));
-      for (const li of document.querySelectorAll('.post-list > li')) {
-        li.hidden = !!b.dataset.topic && !li.dataset.topics.split('|').includes(b.dataset.topic);
-      }
-    });
-  </script>
   {COUNTER_URL && (
     <script is:inline define:vars={{ COUNTER_URL, VIEWS: t.views('{n}') }}>
       // One batch read fills every card. Read-only: the index never increments,

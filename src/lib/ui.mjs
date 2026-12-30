@@ -117,6 +117,16 @@ export const TOPICS = {
   'How-to': ['howto', 'api', 'javascript', 'algorithm'],
   Leadership: ['cto', 'management', 'dubai'],
 };
+// Each topic has a page per language, at the address the old WordPress category had.
+export const TOPIC_SLUGS = { PHP: 'php', AI: 'ai', Projects: 'projects', 'How-to': 'howto', Leadership: 'leadership' };
+export const topicPath = (topic, lang) => `${LANGS[lang].path}category/${TOPIC_SLUGS[topic]}/`;
+// [title, description] of a topic page, from src/data/topics.json.
+const TOPIC_TEXT = json('topics.json');
+export const topicText = (topic, lang) => {
+  const text = TOPIC_TEXT[lang]?.[topic];
+  if (!text) throw new Error(`no text for topic "${topic}" in "${lang}"`);
+  return { title: text[0], description: text[1] };
+};
 export const topicsOf = (cats) =>
   Object.keys(TOPICS).filter(k => cats.some(c => TOPICS[k].includes(c)));
 // One label per post, in the page's language.

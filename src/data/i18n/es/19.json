@@ -2,8 +2,8 @@
  "of": 19,
  "lang": "es",
  "title": "Cómo resolver «Service not available because of maintenance activities, please try again after some time»",
- "seoTitle": "Falla la autenticación en Apple Developer Portal: solución",
- "description": "Soluciona «Service not available because of maintenance activities» al ejecutar npx eas submit -p ios cuando falla la autenticación en Apple Developer Portal.",
+ "seoTitle": "Authentication with Apple Developer Portal failed: solución",
+ "description": "¿«Service not available because of maintenance activities» en eas submit? Apple rara vez está caído. Actualiza EAS CLI y acepta el acuerdo pendiente.",
  "heroAlt": "Cómo resolver «Service not available because of maintenance activities, please try again after some time»",
  "keep": [
   5,

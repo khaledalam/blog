@@ -1,8 +1,8 @@
 {
  "of": 19,
  "title": "كيف تحل خطأ Service not available because of maintenance activities, please try again after some time",
- "seoTitle": "فشل المصادقة مع بوابة مطوري Apple: الحل",
- "description": "حل خطأ «Service not available because of maintenance activities» عند تشغيل npx eas submit -p ios وفشل المصادقة مع بوابة مطوري Apple.",
+ "seoTitle": "حل خطأ Authentication with Apple Developer Portal failed",
+ "description": "هل ظهر «Service not available because of maintenance activities» مع eas submit؟ نادراً ما تكون خدمة Apple متوقفة. حدّث EAS CLI واقبل الاتفاقية المعلّقة.",
  "heroAlt": "كيف تحل خطأ Service not available because of maintenance activities, please try again after some time",
  "keep": [
   5

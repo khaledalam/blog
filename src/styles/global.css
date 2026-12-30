@@ -182,16 +182,16 @@ body.home .page > main { max-width: none; }
 .bio { font-weight: 300; font-size: 16.5px; line-height: 1.6; margin: 0 0 1.75rem; }
 
 .topics { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 2.75rem; padding: 0; list-style: none; }
-.topics button {
+.topics a {
+  display: inline-flex; align-items: center; text-decoration: none;
   font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; height: 26px;
   padding: 0 12px; border-radius: 25px;
   border: 1px solid var(--pill-border); background: var(--card); color: var(--muted); transition: border-color .3s;
 }
-.topics button:hover { color: var(--heading); border-color: var(--muted); }
-.topics button[aria-pressed='true'] { background: var(--heading); border-color: var(--heading); color: var(--bg); }
+.topics a:hover { color: var(--heading); border-color: var(--muted); }
+.topics a[aria-current] { background: var(--heading); border-color: var(--heading); color: var(--bg); }
 
 .post-list { list-style: none; padding: 0; margin: 0; }
-.post-list li[hidden] { display: none; }
 .project { display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 30px; margin-bottom: 56px; }
 .project .media { border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); align-self: start; aspect-ratio: 1200 / 630; background: var(--tile); display: block; }
 .project .media img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }

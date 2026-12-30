@@ -1,0 +1,9 @@
+---
+import PostIndex from '../../../components/PostIndex.astro';
+import { postLangs } from '../../../lib/posts.mjs';
+import { TOPIC_SLUGS } from '../../../lib/ui.mjs';
+
+export const getStaticPaths = () => postLangs.filter((l: string) => l !== 'en').flatMap((lang: string) =>
+  Object.entries(TOPIC_SLUGS).map(([topic, slug]) => ({ params: { lang, topic: slug }, props: { topic } })));
+---
+<PostIndex lang={Astro.params.lang} topic={Astro.props.topic} />

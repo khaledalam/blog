@@ -192,14 +192,22 @@ const jsonLdText = JSON.stringify({ '@context': 'https://schema.org', '@graph': 
     {TAWK_PROPERTY && (
       <script is:inline define:vars={{ src: `https://embed.tawk.to/${TAWK_PROPERTY}/${TAWK_WIDGET}` }}>
         // tawk.to live chat: visitor and chat alerts go to the tawk.to mobile app.
+        // Loaded on the first scroll, tap, key or mouse move, so it never slows down opening a page.
         window.Tawk_API = window.Tawk_API || {};
-        window.Tawk_LoadStart = new Date();
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = src;
-        s.charset = 'UTF-8';
-        s.setAttribute('crossorigin', '*');
-        document.body.appendChild(s);
+        (function () {
+          var on = ['scroll', 'pointerdown', 'pointermove', 'keydown'];
+          function load() {
+            on.forEach(function (e) { removeEventListener(e, load); });
+            window.Tawk_LoadStart = new Date();
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = src;
+            s.charset = 'UTF-8';
+            s.setAttribute('crossorigin', '*');
+            document.body.appendChild(s);
+          }
+          on.forEach(function (e) { addEventListener(e, load, { passive: true }); });
+        })();
       </script>
     )}
   </body>

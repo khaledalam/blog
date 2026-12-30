@@ -2,11 +2,11 @@
  "of": 276,
  "lang": "fr",
  "title": "Recherche sémantique à partir de zéro : créer une recherche qui comprend le sens",
- "seoTitle": "Recherche sémantique de zéro : guide Python",
- "description": "Apprenez la recherche sémantique de zéro en Python : embeddings, similarité cosinus, un exemple fonctionnel et le passage à l’échelle avec une base vectorielle.",
+ "seoTitle": "Recherche sémantique en Python : la créer de zéro",
+ "description": "Créez une recherche sémantique en Python pas à pas : embeddings, classement par similarité cosinus, exemple complet, puis passage à l’échelle avec FAISS.",
  "heroAlt": "La recherche sémantique transforme le texte en vecteurs pour que les sens proches se retrouvent voisins dans l’espace des embeddings",
  "segments": [
-  "La recherche classique par mots-clés compare des mots, pas du sens ; une recherche « ordinateur portable abordable » peut donc manquer un résultat parfait qui dit « laptop pas cher », simplement parce qu’aucun mot ne coïncide. La <strong>recherche sémantique</strong> corrige cela en comparant le <em>sens</em> plutôt que les termes exacts : elle comprend que les deux expressions demandent la même chose. Dans ce guide, vous construirez une recherche sémantique à partir de zéro en Python, en partant de l’idée centrale, les embeddings, pour finir avec une version capable de traiter des millions de documents.",
+  "<strong>La recherche sémantique en Python tient en trois étapes : convertir les documents en embeddings, convertir la requête en embedding, puis classer les documents par similarité cosinus.</strong> La recherche classique par mots-clés compare des mots, pas du sens ; une recherche « ordinateur portable abordable » peut donc manquer un résultat parfait qui dit « laptop pas cher », simplement parce qu’aucun mot ne coïncide. La <strong>recherche sémantique</strong> corrige cela en comparant le <em>sens</em> plutôt que les termes exacts : elle comprend que les deux expressions demandent la même chose. Dans ce guide, vous construirez une recherche sémantique à partir de zéro en Python, en partant de l’idée centrale, les embeddings, pour finir avec une version capable de traiter des millions de documents.",
   "La recherche sémantique classe les documents par le sens, pas par les mots communs : les textes liés sont voisins dans l’espace des embeddings.",
   "Comment fonctionne la recherche sémantique : les embeddings",
   "L’astuce de la recherche sémantique consiste à transformer le texte en nombres d’une façon qui capture le sens. Un <strong>embedding</strong> est un vecteur, une liste de nombres (souvent quelques centaines ou un millier), qui représente un texte comme un point dans un espace à grand nombre de dimensions.",
@@ -52,5 +52,5 @@
   "Les concepts ne se compliquent pas avec l’échelle : il s’agit toujours de calculer des embeddings, de mesurer la similarité et de classer les résultats. Maîtrisez cette boucle et vous pourrez créer une recherche sémantique qui comprend vraiment ce que les gens cherchent. Si vous aimez construire ce genre d’outils à partir de zéro, vous aimerez peut-être aussi mon article sur <a href=\"/softcropper-python-image-blur-tool/\">la création et la publication d’un petit outil Python</a>.",
   "La recherche sémantique transforme le texte en vecteurs pour que les sens proches se retrouvent voisins dans l’espace des embeddings"
  ],
- "source": "a4db85da3e78f08f"
+ "source": "432843a41f28982c"
 }

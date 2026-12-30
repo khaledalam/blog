@@ -2,11 +2,11 @@
  "of": 276,
  "lang": "pt",
  "title": "Busca semântica do zero: crie uma busca que entende o significado",
- "seoTitle": "Busca semântica do zero: guia em Python",
- "description": "Aprenda busca semântica do zero em Python: embeddings, similaridade de cosseno, um exemplo funcional e como escalar com um banco de dados vetorial.",
+ "seoTitle": "Busca semântica em Python: crie do zero",
+ "description": "Crie uma busca semântica em Python passo a passo: gere embeddings, ordene por similaridade de cosseno, rode um exemplo completo e escale com FAISS.",
  "heroAlt": "A busca semântica transforma texto em vetores para que significados parecidos fiquem próximos no espaço de embeddings",
  "segments": [
-  "A busca tradicional por palavras-chave compara palavras, não significados; por isso, procurar \"computador portátil acessível\" pode deixar passar um resultado perfeito que diz \"notebook barato\", só porque nenhuma palavra coincide. A <strong>busca semântica</strong> resolve isso comparando o <em>significado</em> em vez dos termos exatos, e entende que as duas frases pedem a mesma coisa. Neste guia você vai construir uma busca semântica do zero em Python, começando pela ideia central, os embeddings, e terminando com uma versão que pode ser escalada para milhões de documentos.",
+  "<strong>A busca semântica em Python tem três passos: transformar os documentos em embeddings, transformar a consulta em um embedding e ordenar os documentos por similaridade de cosseno.</strong> A busca tradicional por palavras-chave compara palavras, não significados; por isso, procurar \"computador portátil acessível\" pode deixar passar um resultado perfeito que diz \"notebook barato\", só porque nenhuma palavra coincide. A <strong>busca semântica</strong> resolve isso comparando o <em>significado</em> em vez dos termos exatos, e entende que as duas frases pedem a mesma coisa. Neste guia você vai construir uma busca semântica do zero em Python, começando pela ideia central, os embeddings, e terminando com uma versão que pode ser escalada para milhões de documentos.",
   "A busca semântica ordena documentos por significado, não por palavras em comum: textos relacionados ficam próximos no espaço de embeddings.",
   "Como funciona a busca semântica: embeddings",
   "O truque por trás da busca semântica é transformar texto em números de um jeito que capture o significado. Um <strong>embedding</strong> é um vetor, uma lista de números (muitas vezes algumas centenas ou um milhar), que representa um texto como um ponto em um espaço de muitas dimensões.",
@@ -52,5 +52,5 @@
   "Os conceitos não ficam mais complicados com a escala: você está sempre calculando embeddings, medindo similaridade e ordenando resultados. Domine esse ciclo e você poderá criar uma busca semântica que realmente entende o que as pessoas procuram. Se gosta de construir ferramentas assim do zero, talvez também goste do meu texto sobre <a href=\"/softcropper-python-image-blur-tool/\">criar e publicar uma pequena ferramenta em Python</a>.",
   "A busca semântica transforma texto em vetores para que significados parecidos fiquem próximos no espaço de embeddings"
  ],
- "source": "a4db85da3e78f08f"
+ "source": "432843a41f28982c"
 }

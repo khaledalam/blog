@@ -1,0 +1,79 @@
+{
+ "en": {
+  "PHP": ["PHP Internals and RFC Articles", "Posts by Khaled Alam on PHP core: merged pull requests, RFCs, Reflection fixes, closures and performance, written while contributing to PHP itself."],
+  "AI": ["AI and LLM Articles", "Posts by Khaled Alam on AI and LLM tools: semantic search in Python, GraphRAG token costs, image tools, and what quantum computing means for AI."],
+  "Projects": ["Projects: Apps, Tools and Browser Games", "Side projects by Khaled Alam and how they were built: a talking avatar, a browser strategy game, open data pages, command-line tools and mobile apps."],
+  "How-to": ["How-to Guides for Developers", "Step-by-step fixes by Khaled Alam: Vercel timeouts, App Store submit errors, live gold prices in Google Sheets, race conditions and slow TLS."],
+  "Leadership": ["Engineering Leadership and Hiring", "Lessons by Khaled Alam from working as a CTO in Dubai: hiring developers, leading a product team, and avoiding fake coding interviews."]
+ },
+ "ar": {
+  "PHP": ["مقالات عن نواة PHP ومقترحات RFC", "مقالات خالد علام عن نواة PHP: طلبات دمج مقبولة، ومقترحات RFC، وإصلاحات Reflection، والدوال المغلقة والأداء، من واقع المساهمة في PHP نفسها."],
+  "AI": ["مقالات عن الذكاء الاصطناعي والنماذج اللغوية", "مقالات خالد علام عن أدوات الذكاء الاصطناعي: البحث الدلالي بلغة Python، وتكلفة الرموز في GraphRAG، وأدوات الصور، وأثر الحوسبة الكمومية."],
+  "Projects": ["مشاريع: تطبيقات وأدوات وألعاب متصفح", "مشاريع خالد علام الجانبية وكيف بُنيت: شخصية ثلاثية الأبعاد تتكلم، ولعبة استراتيجية في المتصفح، وصفحات بيانات مفتوحة، وأدوات وتطبيقات جوال."],
+  "How-to": ["شروحات عملية للمطورين", "حلول خطوة بخطوة من خالد علام: مهلة دوال Vercel، وأخطاء الرفع إلى App Store، وسعر الذهب المباشر في Google Sheets، وبطء TLS."],
+  "Leadership": ["قيادة الفرق التقنية والتوظيف", "دروس خالد علام من العمل مديراً تقنياً في دبي: توظيف المطورين، وقيادة فريق المنتج، وتجنب مقابلات البرمجة المزيفة."]
+ },
+ "zh": {
+  "PHP": ["PHP 内核与 RFC 文章", "Khaled Alam 关于 PHP 内核的文章：已合并的拉取请求、RFC、Reflection 修复、闭包与性能，均来自参与 PHP 开发的实践。"],
+  "AI": ["AI 与大语言模型文章", "Khaled Alam 关于 AI 与大语言模型工具的文章：Python 语义搜索、GraphRAG 的 token 成本、图像工具，以及量子计算对 AI 的影响。"],
+  "Projects": ["项目：应用、工具与浏览器游戏", "Khaled Alam 的个人项目及其实现过程：会说话的 3D 虚拟形象、浏览器策略游戏、开放数据页面、命令行工具和移动应用。"],
+  "How-to": ["开发者实用教程", "Khaled Alam 的分步解决方案：Vercel 超时、App Store 提交错误、在 Google 表格中获取实时金价、竞态条件以及 TLS 延迟。"],
+  "Leadership": ["技术领导力与招聘", "Khaled Alam 在迪拜担任 CTO 的经验：招聘开发者、带领产品团队，以及识别虚假的编程面试。"]
+ },
+ "hi": {
+  "PHP": ["PHP कोर और RFC पर लेख", "PHP कोर पर Khaled Alam के लेख: मर्ज हुए पुल रिक्वेस्ट, RFC, Reflection के सुधार, क्लोज़र और परफ़ॉर्मेंस, PHP में योगदान के अनुभव से।"],
+  "AI": ["AI और LLM पर लेख", "AI और LLM टूल पर Khaled Alam के लेख: Python में सिमैंटिक सर्च, GraphRAG की टोकन लागत, इमेज टूल और AI पर क्वांटम कंप्यूटिंग का असर।"],
+  "Projects": ["प्रोजेक्ट: ऐप, टूल और ब्राउज़र गेम", "Khaled Alam के साइड प्रोजेक्ट और उन्हें बनाने की कहानी: बोलता 3D अवतार, ब्राउज़र रणनीति गेम, ओपन डेटा पेज, कमांड-लाइन टूल और मोबाइल ऐप।"],
+  "How-to": ["डेवलपर के लिए गाइड", "Khaled Alam के क़दम-दर-क़दम हल: Vercel टाइमआउट, App Store सबमिट त्रुटियाँ, Google Sheets में सोने का लाइव भाव, रेस कंडीशन और धीमा TLS।"],
+  "Leadership": ["तकनीकी नेतृत्व और भर्ती", "दुबई में CTO के रूप में काम करते हुए Khaled Alam के सबक़: डेवलपर की भर्ती, प्रोडक्ट टीम का नेतृत्व और नक़ली कोडिंग इंटरव्यू से बचाव।"]
+ },
+ "es": {
+  "PHP": ["Artículos sobre el núcleo de PHP y las RFC", "Artículos de Khaled Alam sobre el núcleo de PHP: pull requests aceptados, RFC, correcciones de Reflection, closures y rendimiento."],
+  "AI": ["Artículos sobre IA y LLM", "Artículos de Khaled Alam sobre herramientas de IA y LLM: búsqueda semántica en Python, coste de tokens en GraphRAG, imágenes y computación cuántica."],
+  "Projects": ["Proyectos: apps, herramientas y juegos de navegador", "Proyectos personales de Khaled Alam y cómo se crearon: un avatar que habla, un juego de estrategia, datos abiertos, herramientas y apps móviles."],
+  "How-to": ["Guías prácticas para desarrolladores", "Soluciones paso a paso de Khaled Alam: timeouts en Vercel, errores al enviar a la App Store, precio del oro en Google Sheets y latencia TLS."],
+  "Leadership": ["Liderazgo técnico y contratación", "Lecciones de Khaled Alam como CTO en Dubái: contratar desarrolladores, dirigir un equipo de producto y evitar entrevistas de programación falsas."]
+ },
+ "fr": {
+  "PHP": ["Articles sur le cœur de PHP et les RFC", "Articles de Khaled Alam sur le cœur de PHP : pull requests fusionnées, RFC, corrections de Reflection, closures et performances."],
+  "AI": ["Articles sur l’IA et les LLM", "Articles de Khaled Alam sur l’IA et les LLM : recherche sémantique en Python, coût des tokens dans GraphRAG, outils d’image et informatique quantique."],
+  "Projects": ["Projets : applications, outils et jeux de navigateur", "Les projets personnels de Khaled Alam et leur conception : un avatar parlant, un jeu de stratégie, des données ouvertes, des outils et des applis mobiles."],
+  "How-to": ["Guides pratiques pour développeurs", "Solutions pas à pas de Khaled Alam : timeouts Vercel, erreurs d’envoi à l’App Store, cours de l’or dans Google Sheets et latence TLS."],
+  "Leadership": ["Leadership technique et recrutement", "Les leçons de Khaled Alam, CTO à Dubaï : recruter des développeurs, diriger une équipe produit et éviter les faux entretiens de code."]
+ },
+ "bn": {
+  "PHP": ["PHP কোর ও RFC নিয়ে লেখা", "PHP কোর নিয়ে Khaled Alam-এর লেখা: মার্জ হওয়া পুল রিকোয়েস্ট, RFC, Reflection সংশোধন, ক্লোজার ও পারফরম্যান্স, PHP-তে অবদানের অভিজ্ঞতা থেকে।"],
+  "AI": ["AI ও LLM নিয়ে লেখা", "AI ও LLM টুল নিয়ে Khaled Alam-এর লেখা: Python-এ সিমান্টিক সার্চ, GraphRAG-এর টোকেন খরচ, ছবির টুল এবং AI-তে কোয়ান্টাম কম্পিউটিংয়ের প্রভাব।"],
+  "Projects": ["প্রজেক্ট: অ্যাপ, টুল ও ব্রাউজার গেম", "Khaled Alam-এর নিজস্ব প্রজেক্ট ও তৈরির গল্প: কথা বলা 3D অবতার, ব্রাউজার কৌশল গেম, উন্মুক্ত ডেটার পেজ, কমান্ড-লাইন টুল ও মোবাইল অ্যাপ।"],
+  "How-to": ["ডেভেলপারদের জন্য গাইড", "Khaled Alam-এর ধাপে ধাপে সমাধান: Vercel টাইমআউট, App Store সাবমিট ত্রুটি, Google Sheets-এ সোনার লাইভ দাম, রেস কন্ডিশন ও ধীর TLS।"],
+  "Leadership": ["প্রযুক্তি নেতৃত্ব ও নিয়োগ", "দুবাইয়ে CTO হিসেবে Khaled Alam-এর শিক্ষা: ডেভেলপার নিয়োগ, প্রোডাক্ট টিম পরিচালনা এবং ভুয়া কোডিং ইন্টারভিউ এড়ানো।"]
+ },
+ "pt": {
+  "PHP": ["Artigos sobre o núcleo do PHP e RFCs", "Artigos de Khaled Alam sobre o núcleo do PHP: pull requests aceitos, RFCs, correções de Reflection, closures e desempenho."],
+  "AI": ["Artigos sobre IA e LLMs", "Artigos de Khaled Alam sobre ferramentas de IA e LLMs: busca semântica em Python, custo de tokens no GraphRAG, imagens e computação quântica."],
+  "Projects": ["Projetos: apps, ferramentas e jogos de navegador", "Projetos pessoais de Khaled Alam e como foram feitos: um avatar falante, um jogo de estratégia, dados abertos, ferramentas e apps móveis."],
+  "How-to": ["Tutoriais para desenvolvedores", "Soluções passo a passo de Khaled Alam: timeouts na Vercel, erros de envio à App Store, preço do ouro no Google Sheets e latência TLS."],
+  "Leadership": ["Liderança técnica e contratação", "Lições de Khaled Alam como CTO em Dubai: contratar desenvolvedores, liderar uma equipe de produto e evitar entrevistas de código falsas."]
+ },
+ "id": {
+  "PHP": ["Artikel tentang Inti PHP dan RFC", "Artikel Khaled Alam tentang inti PHP: pull request yang digabung, RFC, perbaikan Reflection, closure, dan performa, dari pengalaman berkontribusi."],
+  "AI": ["Artikel tentang AI dan LLM", "Artikel Khaled Alam tentang alat AI dan LLM: pencarian semantik dengan Python, biaya token GraphRAG, alat gambar, dan komputasi kuantum."],
+  "Projects": ["Proyek: Aplikasi, Alat, dan Gim Peramban", "Proyek pribadi Khaled Alam dan cara membuatnya: avatar yang berbicara, gim strategi, data terbuka, alat baris perintah, dan aplikasi seluler."],
+  "How-to": ["Panduan Praktis untuk Pengembang", "Solusi langkah demi langkah dari Khaled Alam: timeout Vercel, error kirim ke App Store, harga emas di Google Sheets, dan latensi TLS."],
+  "Leadership": ["Kepemimpinan Teknis dan Perekrutan", "Pelajaran Khaled Alam sebagai CTO di Dubai: merekrut pengembang, memimpin tim produk, dan menghindari wawancara koding palsu."]
+ },
+ "ur": {
+  "PHP": ["PHP کور اور RFC پر مضامین", "PHP کور پر Khaled Alam کے مضامین: ضم شدہ پل ریکویسٹس، RFC، Reflection کی اصلاحات، کلوژرز اور کارکردگی، PHP میں شراکت کے تجربے سے۔"],
+  "AI": ["AI اور LLM پر مضامین", "AI اور LLM ٹولز پر Khaled Alam کے مضامین: Python میں سیمینٹک سرچ، GraphRAG کی ٹوکن لاگت، تصویری ٹولز اور AI پر کوانٹم کمپیوٹنگ کا اثر۔"],
+  "Projects": ["پروجیکٹس: ایپس، ٹولز اور براؤزر گیمز", "Khaled Alam کے ذاتی پروجیکٹس اور ان کے بننے کی کہانی: بولتا 3D اوتار، براؤزر کی حکمت عملی گیم، اوپن ڈیٹا صفحات، ٹولز اور موبائل ایپس۔"],
+  "How-to": ["ڈیویلپرز کے لیے رہنما تحریریں", "Khaled Alam کے قدم بہ قدم حل: Vercel ٹائم آؤٹ، App Store میں جمع کرانے کی خرابیاں، Google Sheets میں سونے کی تازہ قیمت اور سست TLS۔"],
+  "Leadership": ["تکنیکی قیادت اور بھرتی", "دبئی میں CTO کے طور پر Khaled Alam کے سبق: ڈیویلپرز کی بھرتی، پروڈکٹ ٹیم کی قیادت اور جعلی کوڈنگ انٹرویوز سے بچاؤ۔"]
+ },
+ "ru": {
+  "PHP": ["Статьи о ядре PHP и RFC", "Статьи Khaled Alam о ядре PHP: принятые pull request, RFC, исправления Reflection, замыкания и производительность, из опыта участия в разработке PHP."],
+  "AI": ["Статьи об ИИ и LLM", "Статьи Khaled Alam об инструментах ИИ и LLM: семантический поиск на Python, стоимость токенов в GraphRAG, обработка изображений и квантовые вычисления."],
+  "Projects": ["Проекты: приложения, инструменты и браузерные игры", "Личные проекты Khaled Alam и их создание: говорящий 3D-аватар, браузерная стратегия, открытые данные, утилиты командной строки и мобильные приложения."],
+  "How-to": ["Практические инструкции для разработчиков", "Пошаговые решения от Khaled Alam: таймауты Vercel, ошибки отправки в App Store, цена золота в Google Sheets, состояния гонки и задержки TLS."],
+  "Leadership": ["Техническое лидерство и найм", "Уроки Khaled Alam на посту CTO в Дубае: найм разработчиков, руководство продуктовой командой и защита от фальшивых собеседований."]
+ }
+}

@@ -22,8 +22,8 @@ export async function size(src: string) {
 }
 
 /** The optimized WebP for an original image, if one was generated. */
-export function webp(src: string, thumb = false) {
-  const out = `/_img${src}${thumb ? '.thumb.webp' : '.webp'}`;
+export function webp(src: string, copy: boolean | 'mid' = false) {
+  const out = `/_img${src}${copy === 'mid' ? '.mid.webp' : copy ? '.thumb.webp' : '.webp'}`;
   return src.startsWith('/') && existsSync(`public${decodeURI(out)}`) ? out : null;
 }
 

@@ -2,11 +2,11 @@
  "of": 276,
  "lang": "id",
  "title": "Pencarian Semantik dari Nol: Buat Pencarian yang Memahami Makna",
- "seoTitle": "Pencarian Semantik dari Nol: Panduan Python",
- "description": "Pelajari pencarian semantik dari nol dengan Python: embedding, kemiripan kosinus, contoh yang berjalan, dan cara menskalakannya dengan basis data vektor.",
+ "seoTitle": "Pencarian Semantik dengan Python: Buat dari Nol",
+ "description": "Buat pencarian semantik dengan Python langkah demi langkah: buat embedding, urutkan dengan kemiripan kosinus, jalankan contoh, lalu skalakan dengan FAISS.",
  "heroAlt": "Pencarian semantik memetakan teks ke vektor sehingga makna yang mirip berdekatan di ruang embedding",
  "segments": [
-  "Pencarian kata kunci tradisional mencocokkan kata, bukan makna, sehingga pencarian \"komputer jinjing terjangkau\" bisa melewatkan hasil sempurna yang berbunyi \"laptop murah\" hanya karena tidak ada kata yang sama. <strong>Pencarian semantik</strong> memperbaikinya dengan membandingkan <em>makna</em>, bukan kata persisnya, dan paham bahwa kedua frasa itu meminta hal yang sama. Dalam panduan ini Anda akan membangun pencarian semantik dari nol dengan Python, dimulai dari gagasan intinya, yaitu embedding, dan berakhir dengan versi yang bisa diskalakan ke jutaan dokumen.",
+  "<strong>Pencarian semantik dengan Python terdiri dari tiga langkah: ubah dokumen menjadi embedding, ubah kueri menjadi embedding, lalu urutkan dokumen berdasarkan kemiripan kosinus.</strong> Pencarian kata kunci tradisional mencocokkan kata, bukan makna, sehingga pencarian \"komputer jinjing terjangkau\" bisa melewatkan hasil sempurna yang berbunyi \"laptop murah\" hanya karena tidak ada kata yang sama. <strong>Pencarian semantik</strong> memperbaikinya dengan membandingkan <em>makna</em>, bukan kata persisnya, dan paham bahwa kedua frasa itu meminta hal yang sama. Dalam panduan ini Anda akan membangun pencarian semantik dari nol dengan Python, dimulai dari gagasan intinya, yaitu embedding, dan berakhir dengan versi yang bisa diskalakan ke jutaan dokumen.",
   "Pencarian semantik mengurutkan dokumen menurut makna, bukan kesamaan kata: teks yang terkait berdekatan di ruang embedding.",
   "Cara kerja pencarian semantik: embedding",
   "Kunci pencarian semantik adalah mengubah teks menjadi angka dengan cara yang menangkap makna. <strong>Embedding</strong> adalah vektor, yaitu daftar angka (sering beberapa ratus atau seribu), yang mewakili sepotong teks sebagai titik di ruang berdimensi tinggi.",
@@ -52,5 +52,5 @@
   "Konsepnya tidak menjadi lebih rumit saat diskalakan: Anda selalu membuat embedding, mengukur kemiripan, dan mengurutkan hasil. Kuasai siklus inti itu, dan Anda bisa membangun pencarian semantik yang sungguh memahami apa yang dicari orang. Jika Anda senang membuat alat seperti ini dari nol, Anda mungkin juga suka tulisan saya tentang <a href=\"/softcropper-python-image-blur-tool/\">membuat dan menerbitkan alat Python kecil</a>.",
   "Pencarian semantik memetakan teks ke vektor sehingga makna yang mirip berdekatan di ruang embedding"
  ],
- "source": "a4db85da3e78f08f"
+ "source": "432843a41f28982c"
 }

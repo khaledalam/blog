@@ -1,0 +1,7 @@
+---
+import PostIndex from '../../components/PostIndex.astro';
+import { TOPIC_SLUGS } from '../../lib/ui.mjs';
+
+export const getStaticPaths = () => Object.entries(TOPIC_SLUGS).map(([topic, slug]) => ({ params: { topic: slug }, props: { topic } }));
+---
+<PostIndex topic={Astro.props.topic} />
